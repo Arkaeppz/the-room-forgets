@@ -1,4 +1,4 @@
-// THE ROOM FORGETS — hand-in program.
+// THE SEA FORGETS — hand-in program.
 // Copies game/ and screenshots/ beside this file into the output directory
 // (/output in the grader, MAKEFUN_OUTPUT_DIR elsewhere) and writes
 // dossier.json with the kit's buildDossier, so the judge reads exactly the

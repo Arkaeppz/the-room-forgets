@@ -1,4 +1,5 @@
-// paint.js — every object in Kos Melati, painted with canvas shapes.
+// paint.js — every object in the wreck of the S.S. Arunika, inked as a plate:
+// hatched shading, brass, teal water-light. Sinta the octopus is the hero.
 // paintObject(ctx, obj, side) draws obj at its panel position; side 0 is the
 // left picture, side 1 the right picture where obj.diff changes one detail.
 // A found object is never painted again: the room has forgotten it. Only its
@@ -37,6 +38,14 @@ function shape(ctx, fill, fn) {
   hl.addColorStop(0, 'rgba(255,236,200,0.20)'); hl.addColorStop(1, 'rgba(255,236,200,0)');
   ctx.fillStyle = hl; ctx.fillRect(-90, -70, 180, 80);
   ctx.restore();
+  // ink-plate hatching: diagonal strokes pooling in the shade, so every
+  // form reads engraved rather than flat-filled
+  ctx.save(); ctx.beginPath(); fn(); ctx.clip();
+  ctx.strokeStyle = 'rgba(18,10,8,0.14)'; ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  for (let i = -6; i < 12; i++) { ctx.moveTo(-95, 34 + i * 9); ctx.lineTo(95, -30 + i * 9); }
+  ctx.stroke();
+  ctx.restore();
 }
 function line(ctx, color, w, fn) {
   ctx.beginPath(); fn(); ctx.lineWidth = w; ctx.strokeStyle = color;
@@ -55,39 +64,56 @@ function shade(ctx, x, y, rx, ry, color) {
 
 const PAINTERS = {
   window(ctx, o, b) {
-    shape(ctx, '#2c3e5e', () => rr(ctx, -52, -72, 104, 144, 6));
-    const sky = ctx.createLinearGradient(0, -72, 0, 72);
-    sky.addColorStop(0, '#16264a'); sky.addColorStop(1, '#3d5a8a');
-    ctx.fillStyle = sky; ctx.fillRect(-44, -64, 88, 128);
-    // moon: full on the left, a crescent bite on the right
-    shape(ctx, '#f6e3ae', () => { ctx.arc(b ? 18 : 14, -34, 17, 0, Math.PI * 2); });
-    if (b) { ctx.fillStyle = '#22365e'; ctx.beginPath(); ctx.arc(28, -40, 15, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = '#fff6d8';
-    [[-30, -48], [-12, -20], [30, 6], [-34, 22], [8, 40], [-20, 52]].forEach(([x, y]) => {
-      ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+    // a brass porthole: riveted ring, sea beyond, moon on the water
+    shade(ctx, 0, 66, 58, 9, '#000');
+    shape(ctx, '#8a6a34', () => { ctx.arc(0, 0, 63, 0, Math.PI * 2); });
+    shape(ctx, '#c9a13f', () => { ctx.arc(0, 0, 57, 0, Math.PI * 2); });
+    const sea = ctx.createLinearGradient(0, -52, 0, 52);
+    sea.addColorStop(0, '#1d5a74'); sea.addColorStop(0.6, '#14455e'); sea.addColorStop(1, '#0c2f42');
+    ctx.fillStyle = sea; ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.clip();
+    // moon: full on the left plate, a crescent bite on the right
+    shape(ctx, '#f6e3ae', () => { ctx.arc(16, -26, 15, 0, Math.PI * 2); });
+    if (o.diff === 'moon' && b) { ctx.fillStyle = '#174b66'; ctx.beginPath(); ctx.arc(25, -31, 13, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(246,227,174,0.5)';
+    for (let i = 0; i < 5; i++) ctx.fillRect(4 + i * 3, -6 + i * 11, 22 - i * 3, 2.6);
+    // fish silhouettes crossing the glass
+    ctx.fillStyle = 'rgba(8,26,36,0.85)';
+    [[-26, 8, 1], [-8, 26, -1], [24, 34, 1]].forEach(([fx, fy, d]) => {
+      ctx.beginPath(); ctx.ellipse(fx, fy, 11, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(fx - d * 10, fy); ctx.lineTo(fx - d * 18, fy - 6); ctx.lineTo(fx - d * 18, fy + 6); ctx.closePath(); ctx.fill();
     });
-    // rooftops below
-    ctx.fillStyle = '#101c33';
-    ctx.beginPath(); ctx.moveTo(-44, 64); ctx.lineTo(-44, 34); ctx.lineTo(-18, 20);
-    ctx.lineTo(4, 36); ctx.lineTo(26, 24); ctx.lineTo(44, 40); ctx.lineTo(44, 64); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffd98a'; ctx.fillRect(-26, 44, 7, 9); ctx.fillRect(14, 48, 7, 9);
-    line(ctx, '#5a4030', 6, () => { ctx.moveTo(0, -64); ctx.lineTo(0, 64); });
-    line(ctx, '#5a4030', 6, () => { ctx.moveTo(-44, 0); ctx.lineTo(44, 0); });
-    // curtains; the right picture's curtain hangs longer (kitchen diff)
-    const drop = o.diff === 'curtain' && b ? 96 : 58;
-    shape(ctx, '#a8433a', () => { ctx.moveTo(-52, -72); ctx.lineTo(-26, -72); ctx.quadraticCurveTo(-34, -20, -28, drop - 72 + 40); ctx.lineTo(-52, drop - 72 + 52); ctx.closePath(); });
-    shape(ctx, '#a8433a', () => { ctx.moveTo(52, -72); ctx.lineTo(26, -72); ctx.quadraticCurveTo(34, -20, 28, drop - 72 + 40); ctx.lineTo(52, drop - 72 + 52); ctx.closePath(); });
-    shade(ctx, 0, 66, 54, 8, '#000');
+    // kelp curtains; on the right plate they hang longer (galley/surgeon diff)
+    const drop = o.diff === 'curtain' && b ? 62 : 34;
+    [-44, -34, 36, 46].forEach((kx, i) => {
+      line(ctx, i % 2 ? '#2e7a5e' : '#3f9a72', 6, () => {
+        ctx.moveTo(kx, -52);
+        ctx.quadraticCurveTo(kx + 8, -52 + drop * 0.5, kx - 3, -52 + drop);
+      });
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.20)';
+    ctx.beginPath(); ctx.moveTo(-38, 34); ctx.lineTo(-6, -44); ctx.lineTo(6, -44); ctx.lineTo(-24, 38); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.39;
+      ctx.fillStyle = '#5d451f'; ctx.beginPath();
+      ctx.arc(Math.cos(a) * 57, Math.sin(a) * 57, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e9c46a'; ctx.beginPath();
+      ctx.arc(Math.cos(a) * 57 - 1, Math.sin(a) * 57 - 1, 1.4, 0, Math.PI * 2); ctx.fill();
+    }
   },
   photo(ctx, o, b) {
     ctx.save(); if (b) ctx.rotate(-0.09);
     shape(ctx, '#7a5230', () => rr(ctx, -34, -42, 68, 84, 4));
     ctx.fillStyle = '#e8d9b8'; ctx.fillRect(-27, -35, 54, 70);
     shape(ctx, '#8fb4c9', () => rr(ctx, -27, -35, 54, 44, 2));
-    // Sari in her graduation gown
+    // the captain in his dress coat and white beard
     shape(ctx, '#31456e', () => { ctx.moveTo(-14, 35); ctx.quadraticCurveTo(-12, 2, 0, 0); ctx.quadraticCurveTo(12, 2, 14, 35); ctx.closePath(); });
     shape(ctx, '#e8b48c', () => { ctx.arc(0, -12, 11, 0, Math.PI * 2); });
     ctx.fillStyle = '#241a14'; ctx.beginPath(); ctx.arc(0, -16, 11.5, Math.PI, Math.PI * 2); ctx.fill();
+    shape(ctx, '#e8e2d2', () => { ctx.moveTo(-10, -6); ctx.quadraticCurveTo(0, 14, 10, -6); ctx.quadraticCurveTo(0, 0, -10, -6); ctx.closePath(); });
     shape(ctx, '#1c2438', () => rr(ctx, -15, -27, 30, 6, 2));
     line(ctx, '#e9c46a', 3, () => { ctx.moveTo(13, -24); ctx.lineTo(13, -10); });
     ctx.fillStyle = '#c94f42'; ctx.beginPath(); ctx.arc(13, -8, 3.4, 0, Math.PI * 2); ctx.fill();
@@ -108,19 +134,29 @@ const PAINTERS = {
     ctx.fillStyle = '#c94f42'; ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, Math.PI * 2); ctx.fill();
   },
   poster(ctx, o, b) {
+    // a sea chart pinned to the bulkhead: ship, route, compass rose
     shape(ctx, '#e6d7b4', () => rr(ctx, -36, -50, 72, 100, 3));
-    const field = b ? '#31556e' : '#8a3b34';
+    const field = b ? '#7a3b34' : '#1d526e';
     ctx.fillStyle = field; ctx.fillRect(-30, -44, 60, 72);
-    // a wayang silhouette against the field
-    ctx.fillStyle = '#1c1410';
-    ctx.beginPath(); ctx.arc(0, -26, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-7, -18); ctx.quadraticCurveTo(-20, 8, -14, 26);
-    ctx.lineTo(16, 26); ctx.quadraticCurveTo(10, 2, 7, -18); ctx.closePath(); ctx.fill();
-    line(ctx, '#1c1410', 4.5, () => { ctx.moveTo(5, -12); ctx.quadraticCurveTo(24, -20, 27, -34); });
-    line(ctx, '#1c1410', 4.5, () => { ctx.moveTo(-5, -12); ctx.quadraticCurveTo(-22, -4, -26, 8); });
-    ctx.fillStyle = '#e9c46a'; ctx.beginPath(); ctx.arc(0, -40, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(246,227,194,0.75)'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(-26, 20); ctx.quadraticCurveTo(-6, -6, 12, 2); ctx.quadraticCurveTo(22, 6, 27, -12); ctx.stroke();
+    ctx.setLineDash([]);
+    // the Arunika herself, in silhouette
+    ctx.fillStyle = '#101c26';
+    ctx.beginPath(); ctx.moveTo(-22, 8); ctx.lineTo(20, 8); ctx.lineTo(13, 20); ctx.lineTo(-14, 20); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-14, -2, 26, 10);
+    line(ctx, '#101c26', 3.4, () => { ctx.moveTo(-8, -2); ctx.lineTo(-8, -30); ctx.moveTo(8, -2); ctx.lineTo(8, -26); });
+    ctx.fillStyle = '#e9c46a'; ctx.beginPath(); ctx.arc(17, -16, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e9c46a'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(-20, -32, 7, 0, Math.PI * 2); ctx.stroke();
+    line(ctx, '#e9c46a', 1.8, () => { ctx.moveTo(-20, -40); ctx.lineTo(-20, -24); ctx.moveTo(-28, -32); ctx.lineTo(-12, -32); });
+    ctx.strokeStyle = 'rgba(190,225,235,0.8)'; ctx.lineWidth = 2;
+    [-24, -8, 8].forEach((wx) => {
+      ctx.beginPath(); ctx.arc(wx, 24, 6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    });
     ctx.fillStyle = '#4a3826';
     ctx.fillRect(-22, 34, 44, 4); ctx.fillRect(-15, 42, 30, 4);
+    ctx.fillStyle = '#c94f42'; ctx.beginPath(); ctx.arc(0, -47, 3.6, 0, Math.PI * 2); ctx.fill();
   },
   shelf(ctx, o, b) {
     shape(ctx, '#5d3f28', () => rr(ctx, -58, -66, 116, 132, 4));
@@ -143,19 +179,32 @@ const PAINTERS = {
     });
   },
   lamp(ctx, o, b) {
-    const glow = ctx.createRadialGradient(0, -38, 4, 0, -38, 96);
-    glow.addColorStop(0, 'rgba(255,205,110,0.55)'); glow.addColorStop(1, 'rgba(255,205,110,0)');
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -38, 96, 0, Math.PI * 2); ctx.fill();
-    shape(ctx, '#3f4a52', () => { ellipse(ctx, 0, 44, 30, 8); });
-    line(ctx, '#3f4a52', 7, () => { ctx.moveTo(0, 42); ctx.quadraticCurveTo(-4, 0, 2, -30); });
-    // shade: warm amber left, teal right
-    shape(ctx, b ? '#2e7a7a' : '#e09a3f', () => {
-      ctx.moveTo(-34, -18); ctx.lineTo(-20, -58); ctx.lineTo(24, -58); ctx.lineTo(38, -18);
-      ctx.quadraticCurveTo(0, -8, -34, -18); ctx.closePath();
+    // a brass dive light in its cage: the air pocket's heart. Amber on the
+    // left plate, drowned teal on the right.
+    const beam = ctx.createRadialGradient(0, -40, 4, 0, -40, 118);
+    beam.addColorStop(0, b ? 'rgba(110,220,205,0.50)' : 'rgba(255,205,110,0.58)');
+    beam.addColorStop(1, 'rgba(255,205,110,0)');
+    ctx.fillStyle = beam; ctx.beginPath(); ctx.arc(0, -40, 118, 0, Math.PI * 2); ctx.fill();
+    shape(ctx, '#5d451f', () => { ellipse(ctx, 0, 46, 32, 9); });
+    line(ctx, '#8a6a34', 7, () => { ctx.moveTo(0, 44); ctx.quadraticCurveTo(-4, 6, 0, -12); });
+    shape(ctx, '#8a6a34', () => rr(ctx, -24, -16, 48, 14, 4));
+    const glass = ctx.createRadialGradient(-6, -52, 3, 0, -40, 34);
+    if (b) { glass.addColorStop(0, '#d8fff4'); glass.addColorStop(0.5, '#4fb8a8'); glass.addColorStop(1, '#1d6e66'); }
+    else { glass.addColorStop(0, '#fff6d8'); glass.addColorStop(0.5, '#ffc46e'); glass.addColorStop(1, '#d97a2e'); }
+    ctx.fillStyle = glass;
+    ctx.beginPath(); ctx.moveTo(-22, -16); ctx.quadraticCurveTo(-24, -62, 0, -70);
+    ctx.quadraticCurveTo(24, -62, 22, -16); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+    // cage bars over the glass
+    line(ctx, '#5d451f', 3.6, () => {
+      ctx.moveTo(-15, -17); ctx.quadraticCurveTo(-17, -56, -7, -67);
+      ctx.moveTo(0, -17); ctx.lineTo(0, -69);
+      ctx.moveTo(15, -17); ctx.quadraticCurveTo(17, -56, 7, -67);
+      ctx.moveTo(-22, -38); ctx.quadraticCurveTo(0, -30, 22, -38);
     });
-    ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ellipse(ctx, 2, -17, 30, 6); ctx.fill();
-    line(ctx, '#8a6a3a', 2.4, () => { ctx.moveTo(30, -20); ctx.lineTo(30, 2); });
-    ctx.fillStyle = '#c94f42'; ctx.beginPath(); ctx.arc(30, 6, 4, 0, Math.PI * 2); ctx.fill();
+    shape(ctx, '#8a6a34', () => rr(ctx, -16, -80, 32, 12, 5));
+    line(ctx, '#5d451f', 4.4, () => { ctx.moveTo(-13, -79); ctx.quadraticCurveTo(0, -96, 13, -79); });
+    ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ellipse(ctx, -7, -56, 6, 10); ctx.fill();
   },
   desk(ctx) {
     shape(ctx, '#6e4a2f', () => rr(ctx, -104, -6, 208, 14, 3));
@@ -191,54 +240,69 @@ const PAINTERS = {
       });
     }
   },
-  cat(ctx, o, b) {
-    shade(ctx, 0, 30, 52, 10, '#000');
-    // tail: curled up left, flat right (or eyes closed in the kitchen)
-    if (o.diff === 'tail') {
-      line(ctx, '#d98a4a', 11, () => {
-        ctx.moveTo(38, 22);
-        if (b) ctx.quadraticCurveTo(66, 26, 78, 18);
-        else ctx.quadraticCurveTo(64, 8, 58, -22);
-      });
-      line(ctx, '#a85f2e', 11, () => { ctx.moveTo(b ? 72 : 59, b ? 19 : -16); ctx.lineTo(b ? 78 : 58, b ? 18 : -22); });
-    } else {
-      line(ctx, '#d98a4a', 11, () => { ctx.moveTo(38, 22); ctx.quadraticCurveTo(64, 8, 58, -22); });
-    }
-    shape(ctx, '#e09a54', () => { ellipse(ctx, 0, 12, 46, 26); });
-    // stripes
-    line(ctx, '#b06f36', 5, () => {
-      ctx.moveTo(-18, -8); ctx.quadraticCurveTo(-14, 6, -18, 20);
-      ctx.moveTo(2, -12); ctx.quadraticCurveTo(6, 4, 2, 22);
-      ctx.moveTo(22, -8); ctx.quadraticCurveTo(26, 6, 22, 20);
+  octopus(ctx, o, b) {
+    // Sinta, who moved into the wreck: tall mantle, big eyes, arms everywhere.
+    // The hero of every plate — drawn large, anatomy first.
+    shade(ctx, 0, 48, 74, 11, '#000');
+    const arm = (pts, w0) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        line(ctx, '#c65a3a', Math.max(4, w0 - i * 3.2), () => {
+          ctx.moveTo(pts[i][0], pts[i][1]);
+          ctx.quadraticCurveTo(pts[i + 1][0], pts[i + 1][1], pts[i + 1][0], pts[i + 1][1]);
+        });
+      }
+      // suckers along the arm
+      ctx.fillStyle = 'rgba(246,221,186,0.9)';
+      pts.slice(1).forEach(([ax, ay]) => { ctx.beginPath(); ctx.arc(ax, ay + 3, 3.1, 0, Math.PI * 2); ctx.fill(); });
+    };
+    // back arms spread wide along the deck
+    arm([[-24, 14], [-58, 26], [-86, 30], [-96, 16]], 15);
+    arm([[24, 14], [58, 26], [86, 32], [97, 20]], 15);
+    arm([[-16, 24], [-42, 42], [-66, 48], [-80, 40]], 14);
+    arm([[16, 24], [42, 42], [66, 48], [81, 41]], 14);
+    // the telling arm: curled high on the left plate, flat on the right
+    if (o.diff === 'tail' && b) arm([[26, 4], [58, 10], [84, 8], [96, -2]], 13);
+    else arm([[26, 4], [56, -8], [74, -34], [66, -58]], 13);
+    arm([[-26, 4], [-54, -4], [-70, -24], [-62, -42]], 13);
+    // web skirt + mantle
+    shape(ctx, '#d97a4a', () => { ellipse(ctx, 0, 8, 44, 27); });
+    shape(ctx, '#e08a52', () => {
+      ctx.moveTo(-36, 6); ctx.quadraticCurveTo(-40, -52, -14, -74);
+      ctx.quadraticCurveTo(0, -84, 14, -74); ctx.quadraticCurveTo(40, -52, 36, 6);
+      ctx.quadraticCurveTo(0, 20, -36, 6); ctx.closePath();
     });
-    // ears first, bases buried inside the head circle (centre -40,-6 r24)
-    // so they grow out of the skull — never floating triangles above it
-    shape(ctx, '#e09a54', () => { ctx.moveTo(-62, -14); ctx.quadraticCurveTo(-64, -38, -54, -44); ctx.quadraticCurveTo(-44, -36, -40, -24); ctx.closePath(); });
-    shape(ctx, '#e09a54', () => { ctx.moveTo(-40, -24); ctx.quadraticCurveTo(-34, -40, -24, -44); ctx.quadraticCurveTo(-16, -34, -18, -14); ctx.closePath(); });
-    shape(ctx, '#e8a860', () => { ctx.arc(-40, -6, 24, 0, Math.PI * 2); });
-    ctx.fillStyle = '#c97a6a';
-    ctx.beginPath(); ctx.moveTo(-58, -22); ctx.quadraticCurveTo(-59, -35, -53, -39); ctx.quadraticCurveTo(-47, -32, -45, -24); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-35, -25); ctx.quadraticCurveTo(-31, -36, -25, -39); ctx.quadraticCurveTo(-21, -31, -22, -21); ctx.closePath(); ctx.fill();
-    // cream muzzle + chest so the face reads at judge size
-    shape(ctx, '#f6ddba', () => { ellipse(ctx, -40, 6, 13, 9); });
-    shape(ctx, '#f0c08a', () => { ellipse(ctx, -22, 22, 18, 13); });
+    // spots + a pale brow band so the face reads at judge size
+    ctx.fillStyle = 'rgba(246,221,186,0.75)';
+    [[-20, -58, 5], [16, -64, 4], [26, -40, 4.4], [-28, -34, 3.8], [2, -72, 3.4]].forEach(([sx, sy, sr]) => {
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    });
+    shape(ctx, '#f0c08a', () => { ellipse(ctx, 0, -14, 27, 15); });
     const closed = o.diff === 'eyes' && b;
     if (closed) {
-      line(ctx, '#3a2414', 3, () => { ctx.moveTo(-54, -8); ctx.quadraticCurveTo(-48, -4, -42, -8); ctx.moveTo(-34, -8); ctx.quadraticCurveTo(-28, -4, -22, -8); });
+      line(ctx, '#3a1e10', 3.6, () => {
+        ctx.moveTo(-22, -24); ctx.quadraticCurveTo(-14, -18, -6, -24);
+        ctx.moveTo(6, -24); ctx.quadraticCurveTo(14, -18, 22, -24);
+      });
     } else {
-      ctx.fillStyle = '#2c4a34';
-      ctx.beginPath(); ellipse(ctx, -48, -8, 4.4, 5.6); ctx.fill();
-      ctx.beginPath(); ellipse(ctx, -28, -8, 4.4, 5.6); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-49.5, -10, 1.6, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(-29.5, -10, 1.6, 0, Math.PI * 2); ctx.fill();
+      [-14, 14].forEach((ex) => {
+        ctx.fillStyle = '#fff8ea'; ctx.beginPath(); ellipse(ctx, ex, -25, 9, 11); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#1c2c34'; ctx.beginPath(); ellipse(ctx, ex, -24, 4.6, 7); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - 2, -29, 2, 0, Math.PI * 2); ctx.fill();
+      });
+      line(ctx, '#8a3f26', 3.4, () => {
+        ctx.moveTo(-24, -40); ctx.quadraticCurveTo(-14, -45, -5, -40);
+        ctx.moveTo(5, -40); ctx.quadraticCurveTo(14, -45, 24, -40);
+      });
     }
-    ctx.fillStyle = '#c95f6a'; ctx.beginPath(); ctx.moveTo(-41, 1); ctx.lineTo(-35, 1); ctx.lineTo(-38, 5); ctx.closePath(); ctx.fill();
-    line(ctx, 'rgba(255,240,220,.75)', 1.8, () => {
-      ctx.moveTo(-56, 2); ctx.lineTo(-74, -2); ctx.moveTo(-56, 7); ctx.lineTo(-72, 9);
-      ctx.moveTo(-20, 2); ctx.lineTo(-4, -2);
-    });
-    shape(ctx, '#f0c08a', () => { ellipse(ctx, -30, 32, 16, 8); });
-    shape(ctx, '#f0c08a', () => { ellipse(ctx, 18, 34, 16, 8); });
+    // small round mouth, cheeks
+    ctx.fillStyle = '#7a3428'; ctx.beginPath(); ellipse(ctx, 0, -6, 5, 6.4); ctx.fill();
+    ctx.fillStyle = 'rgba(232,130,110,0.55)';
+    ctx.beginPath(); ellipse(ctx, -24, -8, 7, 4.6); ctx.fill();
+    ctx.beginPath(); ellipse(ctx, 24, -8, 7, 4.6); ctx.fill();
+    // front arms curling toward the viewer
+    arm([[-12, 26], [-24, 44], [-14, 54], [-2, 48]], 13);
+    arm([[12, 26], [24, 44], [15, 54], [3, 48]], 13);
   },
   guitar(ctx, o, b) {
     ctx.save(); ctx.rotate(0.32);
@@ -262,9 +326,9 @@ const PAINTERS = {
       const a = -Math.PI / 2 + (i - (leaves - 1) / 2) * 0.42;
       const len = 52 + (i % 3) * 12;
       const tx = Math.cos(a) * len, ty = -4 + Math.sin(a) * len;
-      line(ctx, '#3f6e3a', 4, () => { ctx.moveTo(0, 0); ctx.quadraticCurveTo(tx * 0.4, ty * 0.6, tx, ty); });
+      line(ctx, '#256354', 4, () => { ctx.moveTo(0, 0); ctx.quadraticCurveTo(tx * 0.4, ty * 0.6, tx, ty); });
       ctx.save(); ctx.translate(tx, ty); ctx.rotate(a + Math.PI / 2);
-      shape(ctx, i % 2 ? '#4d8a44' : '#5da354', () => { ellipse(ctx, 0, -16, 13, 22); });
+      shape(ctx, i % 2 ? '#2e7a6a' : '#3f9a7a', () => { ellipse(ctx, 0, -16, 13, 22); });
       line(ctx, '#356030', 2, () => { ctx.moveTo(0, 4); ctx.lineTo(0, -34); });
       ctx.restore();
     }
@@ -274,8 +338,9 @@ const PAINTERS = {
     }
   },
   suitcase(ctx, o, b) {
-    shape(ctx, '#7a4a5e', () => rr(ctx, -58, -34, 116, 76, 12));
-    ctx.fillStyle = '#8d5a70'; ctx.fillRect(-58, -34, 116, 16);
+    shape(ctx, '#6e4a2f', () => rr(ctx, -58, -34, 116, 76, 12));
+    ctx.fillStyle = '#c9a13f'; ctx.fillRect(-40, -34, 8, 76); ctx.fillRect(32, -34, 8, 76);
+    ctx.fillStyle = '#7d5836'; ctx.fillRect(-58, -34, 116, 16);
     line(ctx, '#4a2c3a', 5, () => { ctx.moveTo(-58, 4); ctx.lineTo(58, 4); });
     shape(ctx, '#4a2c3a', () => rr(ctx, -34, -48, 68, 16, 7));
     ctx.fillStyle = '#d9a83f'; ctx.fillRect(-8, -8, 16, 12);
@@ -324,7 +389,8 @@ const PAINTERS = {
     line(ctx, '#8a6238', 6, () => { ctx.moveTo(-30, -6); ctx.lineTo(-34, 48); ctx.moveTo(30, -6); ctx.lineTo(34, 48); });
   },
   fridge(ctx, o, b) {
-    shape(ctx, '#c8cfc9', () => rr(ctx, -46, -104, 92, 208, 10));
+    shape(ctx, '#8fb0a8', () => rr(ctx, -46, -104, 92, 208, 10));
+    ctx.fillStyle = '#6e4a2f'; ctx.fillRect(-46, -60, 92, 7); ctx.fillRect(-46, 44, 92, 7);
     ctx.fillStyle = '#aeb8b0'; ctx.fillRect(-46, -34, 92, 5);
     line(ctx, '#7a857c', 6, () => { ctx.moveTo(34, -88); ctx.lineTo(34, -46); ctx.moveTo(34, -20); ctx.lineTo(34, 30); });
     // magnets spelling a goodbye; one letter gone on the right
@@ -466,11 +532,18 @@ const PAINTERS = {
     ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 3;
     ctx.strokeRect(-32, -88, 64, 66); ctx.strokeRect(-32, -8, 64, 92);
     ctx.fillStyle = 'rgba(255,240,210,.13)'; ctx.fillRect(-44, -104, 12, 208);
-    // knob side flips on Bram's door
+    // knob side flips on cabin door No. 4
     const kx = o.diff === 'knob' && b ? -32 : 32;
     ctx.fillStyle = '#d9a83f'; ctx.beginPath(); ctx.arc(kx, 4, 6.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#8a6a1f'; ctx.beginPath(); ctx.arc(kx, 16, 3, 0, Math.PI * 2); ctx.fill();
-    // number plate; Sari's reads 3 left, 8 right
+    // the watertight wheel
+    ctx.strokeStyle = '#c9a13f'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -34, 15, 0, Math.PI * 2); ctx.stroke();
+    line(ctx, '#c9a13f', 3.4, () => {
+      ctx.moveTo(-15, -34); ctx.lineTo(15, -34); ctx.moveTo(0, -49); ctx.lineTo(0, -19);
+      ctx.moveTo(-11, -45); ctx.lineTo(11, -23); ctx.moveTo(11, -45); ctx.lineTo(-11, -23);
+    });
+    // number plate; cabin 3 reads 3 left, 8 right
     shape(ctx, '#e8d9ae', () => rr(ctx, -15, -78, 30, 24, 4));
     ctx.fillStyle = '#3a2a1c'; ctx.font = 'bold 17px Georgia'; ctx.textAlign = 'center';
     const num = o.id === 'door1' ? (b ? '8' : '3') : o.id === 'door2' ? '4' : '5';
@@ -497,14 +570,17 @@ const PAINTERS = {
     }
     ctx.fillStyle = '#d9a83f'; ctx.beginPath(); ctx.arc(24, 12, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e8d9ae'; ctx.font = 'bold 11px Georgia'; ctx.textAlign = 'center';
-    ctx.fillText('KOS MELATI', 0, 26);
+    ctx.fillText('ARUNIKA', 0, 26);
   },
   helmet(ctx, o, b) {
-    shape(ctx, '#c94f42', () => { ctx.arc(0, 8, 36, Math.PI, Math.PI * 2); ctx.lineTo(36, 14); ctx.lineTo(-36, 14); ctx.closePath(); });
+    shape(ctx, '#b87333', () => { ctx.arc(0, 8, 36, Math.PI, Math.PI * 2); ctx.lineTo(36, 14); ctx.lineTo(-36, 14); ctx.closePath(); });
     // centre stripe: cream left, teal right
     ctx.fillStyle = b ? '#2e7a7a' : '#f3e7cf';
     ctx.beginPath(); ctx.moveTo(-8, -27); ctx.quadraticCurveTo(0, -30, 8, -27); ctx.lineTo(10, 14); ctx.lineTo(-10, 14); ctx.closePath(); ctx.fill();
-    shape(ctx, '#8a322b', () => rr(ctx, -40, 12, 80, 10, 5));
+    shape(ctx, '#7a4a24', () => rr(ctx, -40, 12, 80, 10, 5));
+    shape(ctx, '#5d451f', () => { ctx.arc(0, -6, 15, 0, Math.PI * 2); });
+    ctx.fillStyle = '#9fd4dc'; ctx.beginPath(); ctx.arc(0, -6, 10.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.beginPath(); ellipse(ctx, -4, -10, 4, 6); ctx.fill();
     line(ctx, '#3a2a24', 4, () => { ctx.moveTo(-24, 20); ctx.quadraticCurveTo(0, 36, 24, 20); });
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ellipse(ctx, -18, -14, 10, 6); ctx.fill();
   },
@@ -609,63 +685,70 @@ function paintBackdrop(ctx, scene, x, y, w, h) {
   const wall = ctx.createLinearGradient(x, y, x, y + h * 0.78);
   wall.addColorStop(0, scene.wall[0]); wall.addColorStop(0.6, scene.wall[1]); wall.addColorStop(1, scene.wall[2]);
   ctx.fillStyle = wall; ctx.fillRect(x, y, w, h * 0.8);
-  // faint wallpaper diamonds
-  ctx.fillStyle = 'rgba(255,235,200,0.05)';
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) {
-    const px = x + 34 + i * 62, py = y + 30 + j * 58;
-    ctx.beginPath(); ctx.moveTo(px, py - 9); ctx.lineTo(px + 7, py); ctx.lineTo(px, py + 9); ctx.lineTo(px - 7, py); ctx.closePath(); ctx.fill();
+  // riveted bulkhead seams: this is a ship, not a room
+  ctx.strokeStyle = 'rgba(6,18,22,0.55)'; ctx.lineWidth = 3;
+  for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x + (w / 4) * i, y); ctx.lineTo(x + (w / 4) * i, y + h * 0.78); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(x, y + h * 0.4); ctx.lineTo(x + w, y + h * 0.4); ctx.stroke();
+  ctx.fillStyle = 'rgba(220,190,130,0.5)';
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) {
+    ctx.beginPath(); ctx.arc(x + (w / 4) * i + 8, y + 18 + j * 50, 2.6, 0, Math.PI * 2); ctx.fill();
   }
+  // god rays slanting through the water from above
+  for (let i = 0; i < 4; i++) {
+    const rx = x + 40 + i * 140;
+    const ray = ctx.createLinearGradient(rx, y, rx + 90, y + h);
+    ray.addColorStop(0, 'rgba(190,235,225,0.20)'); ray.addColorStop(1, 'rgba(190,235,225,0)');
+    ctx.fillStyle = ray;
+    ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + 54, y); ctx.lineTo(rx + 150, y + h * 0.8); ctx.lineTo(rx + 60, y + h * 0.8); ctx.closePath(); ctx.fill();
+  }
+  // ink hatching on the bulkhead, engraved-plate texture
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  ctx.strokeStyle = 'rgba(8,20,24,0.16)'; ctx.lineWidth = 1.4;
+  for (let i = 0; i < 90; i++) {
+    const bx = x + rnd() * w, by = y + rnd() * h * 0.74, len = 14 + rnd() * 30;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + len, by + len * 0.36); ctx.stroke();
+  }
+  // bubbles + plankton drifting up
+  for (let i = 0; i < 46; i++) {
+    const bx = x + rnd() * w, by = y + rnd() * h * 0.9, br = 1.4 + rnd() * 3.6;
+    ctx.strokeStyle = 'rgba(210,240,240,0.4)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.arc(bx - br * 0.35, by - br * 0.35, br * 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(230,245,240,0.35)';
+  for (let i = 0; i < 70; i++) { ctx.beginPath(); ctx.arc(x + rnd() * w, y + rnd() * h, 1.1, 0, Math.PI * 2); ctx.fill(); }
+  // kelp silhouettes framing the plate edges
+  [-6, w - 14].forEach((kx, side) => {
+    for (let i = 0; i < 3; i++) {
+      line(ctx, 'rgba(16,64,54,0.85)', 7 - i, () => {
+        ctx.moveTo(x + kx + i * 12 * (side ? -1 : 1), y + h);
+        ctx.quadraticCurveTo(x + kx + (side ? -26 : 26), y + h * 0.62, x + kx + i * 9 * (side ? -1 : 1), y + h * (0.34 + i * 0.1));
+      });
+    }
+  });
+  // deck: planks under silt, sand drifted against the bulkhead
   const floor = ctx.createLinearGradient(x, y + h * 0.78, x, y + h);
   floor.addColorStop(0, scene.floor[0]); floor.addColorStop(1, scene.floor[1]);
   ctx.fillStyle = floor; ctx.fillRect(x, y + h * 0.78, w, h * 0.22);
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 7; i++) {
-    ctx.beginPath(); ctx.moveTo(x, y + h * 0.78 + i * 15); ctx.lineTo(x + w, y + h * 0.78 + i * 15); ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(20,12,8,0.55)'; ctx.fillRect(x, y + h * 0.78 - 7, w, 7);
-  // string lights sagging across the top of every room: the last-night party
-  ctx.strokeStyle = 'rgba(30,20,14,0.8)'; ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.moveTo(x + 6, y + 16);
-  ctx.quadraticCurveTo(x + w / 2, y + 58, x + w - 6, y + 14); ctx.stroke();
-  const bulbCols = ['#ffd98a', '#ffb45e', '#f6e3c2', '#e8a0a0'];
-  for (let i = 0; i < 11; i++) {
-    const t = i / 10;
-    const bx = x + 14 + t * (w - 28);
-    const by = y + 16 + Math.sin(t * Math.PI) * 30;
-    const bg2 = ctx.createRadialGradient(bx, by + 8, 1, bx, by + 8, 17);
-    bg2.addColorStop(0, 'rgba(255,217,138,0.75)'); bg2.addColorStop(1, 'rgba(255,217,138,0)');
-    ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(bx, by + 8, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = bulbCols[i % 4];
-    ctx.beginPath(); ctx.arc(bx, by + 8, 4.6, 0, Math.PI * 2); ctx.fill();
-  }
-  // painted wall: deterministic broad brush strokes, lighter near the lamp
-  // side, so the room has a hand-painted surface instead of a flat fill
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 130; i++) {
-    const bx = x + rnd() * w, by = y + rnd() * h * 0.76;
-    const len = 26 + rnd() * 64, ang = (rnd() - 0.5) * 0.5;
-    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(255,226,190,0.055)' : 'rgba(16,8,6,0.07)';
-    ctx.lineWidth = 5 + rnd() * 9; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(bx, by);
-    ctx.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len); ctx.stroke();
-  }
-  // floorboards in perspective, converging to the back wall
-  ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2;
   for (let i = 0; i <= 8; i++) {
     ctx.beginPath();
     ctx.moveTo(x + w * 0.5 + (i - 4) * w * 0.055, y + h * 0.78);
     ctx.lineTo(x + (i / 8) * w, y + h); ctx.stroke();
   }
-  const pool = ctx.createRadialGradient(x + w * 0.4, y + h * 0.9, 10, x + w * 0.4, y + h * 0.9, w * 0.55);
-  pool.addColorStop(0, 'rgba(255,196,110,0.20)'); pool.addColorStop(1, 'rgba(255,196,110,0)');
-  ctx.fillStyle = pool; ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
+  ctx.fillStyle = 'rgba(196,170,120,0.34)';
+  ctx.beginPath(); ctx.moveTo(x, y + h * 0.8);
+  ctx.quadraticCurveTo(x + w * 0.3, y + h * 0.75, x + w * 0.55, y + h * 0.81);
+  ctx.quadraticCurveTo(x + w * 0.8, y + h * 0.86, x + w, y + h * 0.8);
+  ctx.lineTo(x + w, y + h * 0.84); ctx.lineTo(x, y + h * 0.84); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(10,24,28,0.6)'; ctx.fillRect(x, y + h * 0.78 - 6, w, 6);
   const glow = ctx.createRadialGradient(x + w * 0.42, y + h * 0.42, 30, x + w * 0.42, y + h * 0.42, w * 0.75);
   glow.addColorStop(0, scene.glow); glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow; ctx.fillRect(x, y, w, h);
-  // vignette corners for the painted feel
   const vg = ctx.createRadialGradient(x + w / 2, y + h / 2, w * 0.36, x + w / 2, y + h / 2, w * 0.78);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,5,3,0.42)');
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,14,18,0.46)');
   ctx.fillStyle = vg; ctx.fillRect(x, y, w, h);
   ctx.restore();
 }
@@ -688,7 +771,7 @@ function paintObject(ctx, obj, side, dimmed) {
   }
 }
 
-// The ghost a vanished object leaves: a dashed outline and a small name tag,
+// The ghost a sunk object leaves: a dashed outline and a small name tag,
 // so a found difference reads as a thing the room forgot, not a ring alone.
 function paintGhost(ctx, obj, pulse) {
   ctx.save();
@@ -703,7 +786,11 @@ function paintGhost(ctx, obj, pulse) {
   ctx.beginPath(); ellipse(ctx, 0, 0, 42 * obj.s, 39 * obj.s); ctx.stroke();
   ctx.fillStyle = '#ffd98a';
   ctx.font = 'italic 15px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText('gone', 0, 50 * obj.s);
+  ctx.fillText('sunk', 0, 52 * obj.s);
+  ctx.strokeStyle = 'rgba(210,240,240,0.65)'; ctx.lineWidth = 1.6;
+  [[-14, -30, 4], [8, -44, 5.4], [20, -26, 3.4]].forEach(([bx, by, br]) => {
+    ctx.beginPath(); ctx.arc(bx * obj.s, by * obj.s, br, 0, Math.PI * 2); ctx.stroke();
+  });
   ctx.restore();
 }
 
