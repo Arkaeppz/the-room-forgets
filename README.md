@@ -27,7 +27,8 @@ Every anchor you click asks the question out loud:
 > Leave it standing: find them first, +150 patient bonus each.
 
 So no click is free. The easy find now, or the clue it is standing in front
-of? That decision, repeated 47 times, is the game.
+of? That decision, repeated 99 times across six rooms, is the game. A memory
+meter tracks how much of Kos Melati the house still remembers.
 
 ## The house
 
@@ -36,8 +37,11 @@ of? That decision, repeated 47 times, is the game.
 | Sari's Room | 14 | lamp, shelf, Milo | 180s |
 | The Shared Kitchen | 16 | stove, fridge, Milo | 200s |
 | The Hallway of Doors | 17 | hallway lamp, bicycle, ceiling fan | 220s |
+| Bram's Room | 17 | reading lamp, record shelf, Milo | 230s |
+| Ibu Rani's Room | 17 | lamp, jamu shelf, Milo | 240s |
+| The Porch at Dawn | 18 | porch lamp, bicycle, Milo | 250s |
 
-47 differences, 9 anchors, 3 hints (−50 each), wrong click −5 seconds,
+99 differences, 18 anchors, 3 hints (−50 each), wrong click −5 seconds,
 streaks pay extra, time left converts to score. Differences are fair but
 hidden by design: a snapped guitar string, a clock that moved on, a fridge
 that says BYE instead of BYEE, a moon with a bite taken out.
@@ -46,7 +50,7 @@ that says BYE instead of BYEE, a moon with a bite taken out.
 
 Open `game/index.html` in any desktop browser (works from `file://`, no
 network, no assets — every object is painted in code). Mouse to hunt,
-`H` for a hint, `1`–`3` to change rooms, `Esc` to leave an anchor standing,
+`H` for a hint, `1`–`6` to change rooms, `Esc` to leave an anchor standing,
 `Enter` to take it.
 
 Staged screenshot states: append `#shot1` (cover), `#shot2`, `#shot3` or
@@ -54,7 +58,7 @@ Staged screenshot states: append `#shot1` (cover), `#shot2`, `#shot3` or
 
 ## Files (single job each)
 
-- `game/js/scenes.js` — the three rooms, 47 differences, 9 anchors and who they shield
+- `game/js/scenes.js` — the six rooms, 99 differences, 18 anchors and who they shield
 - `game/js/paint.js` — every object in Kos Melati, painted; ghosts of the vanished
 - `game/js/game.js` — the law: vanishing, anchors, the priced dilemma, HUD
 - `game/js/audio.js` — WebAudio chimes for a vanishing, a thud for a mistake
@@ -64,7 +68,10 @@ MIT licensed. An original game: its own house, people, cat and law.
 
 ## Build notes
 
-v1 built 15 Dec 2026 after the bounty opened. Verified before submit:
+v1 built 15 Dec 2026 after the bounty opened; v2 the same evening grew the
+house from 3 rooms / 47 differences to 6 rooms / 99 differences after the
+round-1 grade showed breadth was the gap, with a bigger law banner, bigger
+dilemma numbers and a memory meter. Verified before submit:
 headless-Chrome screenshots of all four staged states with zero console or
 page errors and zero network requests; cover composition gate passed at
 judge size 768×480 (dead-margin, flat-frame, detail-spread and outer-ring

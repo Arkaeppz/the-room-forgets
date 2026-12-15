@@ -194,8 +194,8 @@ function panelBox(x, y, w, h, fill, stroke) {
 
 function drawHeader(now) {
   // title + law, one line, readable at judge size
-  text('THE ROOM FORGETS', 26, 34, 37, '#f6e3c2');
-  text('1 FOUND = 1 GONE', 448, 34, 47, '#ffb45e');
+  text('THE ROOM FORGETS', 26, 34, 34, '#f6e3c2');
+  text('1 FOUND = 1 GONE', 420, 34, 56, '#ffb45e');
   const left = remaining().length;
   text(`${left} LEFT`, W - 26, 34, 44, '#7ee2a0', 'right');
   const n = diffObjects(scene()).length;
@@ -205,6 +205,12 @@ function drawHeader(now) {
   text(`⏱ ${mm}:${String(ss).padStart(2, '0')}`, W - 300, 76, 26, urgent && Math.floor(now / 400) % 2 ? '#ff7a6a' : '#f6e3c2', 'right');
   text(`SCORE ${state.score}`, W - 26, 76, 26, '#ffd98a', 'right');
   if (state.streak >= 3) text(`STREAK ×${state.streak}`, 660, 76, 22, '#ffb45e');
+  // memory meter: how much of Kos Melati the house still remembers
+  const memW = 190, memX = 210, memY = 92;
+  panelBox(memX, memY - 7, memW, 14, '#33231a', '#6e4a30');
+  const frac = totalDiffs() ? state.totalFound / totalDiffs() : 0;
+  if (frac > 0) { ctx.fillStyle = '#ffb45e'; ctx.fillRect(memX + 2, memY - 5, (memW - 4) * frac, 10); }
+  text(`MEMORY ${state.totalFound}/${totalDiffs()} GONE`, 26, memY, 17, '#e8c9a0');
 }
 
 function drawPanel(side, now) {
@@ -251,11 +257,11 @@ function drawDilemma() {
     .map((id) => scene().objects.find((s) => s.id === id));
   const x = 330, y = 584, w = 620, h = 158;
   panelBox(x, y, w, h, 'rgba(38,22,16,0.97)', '#d9a83f');
-  text(`TAKE ${o.name.toUpperCase()}?`, x + w / 2, y + 24, 29, '#ffd98a', 'center');
-  text(`+${o.value} now — but ${o.anchor.dark}.`, x + w / 2, y + 54, 22, '#f6e3c2', 'center', 'normal');
+  text(`TAKE ${o.name.toUpperCase()}?`, x + w / 2, y + 24, 33, '#ffd98a', 'center');
+  text(`+${o.value} NOW — but ${o.anchor.dark}.`, x + w / 2, y + 56, 26, '#f6e3c2', 'center');
   const names = shielded.map((s) => s.name).join(' and ');
   text(`${cap(names)} dim${shielded.length > 1 ? '' : 's'}: half value, harder to see.`, x + w / 2, y + 80, 20, '#e8a0a0', 'center', 'normal');
-  text(`Leave it standing: find them first, +${PATIENT_BONUS} patient bonus each.`, x + w / 2, y + 104, 20, '#7ee2a0', 'center', 'normal');
+  text(`Leave it: find them first, +${PATIENT_BONUS} PATIENT BONUS each.`, x + w / 2, y + 104, 23, '#7ee2a0', 'center');
   const bw = 190, bh = 34, by = y + h - bh - 8;
   panelBox(x + 60, by, bw, bh, '#7a3b2e', '#ffb45e');
   text(`TAKE IT  +${o.value}`, x + 60 + bw / 2, by + bh / 2 + 1, 21, '#ffe9c9', 'center');
@@ -279,7 +285,7 @@ function drawBottom(now) {
     if (state.finished) {
       text('KOS MELATI IS EMPTY.', 640, y + 44, 34, '#ffd98a', 'center');
       text(`Every room forgotten. Final score ${state.score} · best streak ×${state.bestStreak} · ${state.mistakes} wrong clicks.`, 640, y + 84, 21, '#f6e3c2', 'center', 'normal');
-      text('Press 1–3 to revisit a room.', 640, y + 118, 19, '#cbb59a', 'center', 'normal', 'italic');
+      text('Press 1–6 to revisit a room.', 640, y + 118, 19, '#cbb59a', 'center', 'normal', 'italic');
     } else if (!state.running) {
       text(`${scene().title} — FORGOTTEN ✓`, 640, y + 44, 32, '#7ee2a0', 'center');
       text(`Score ${state.score}. The next room is still remembering things.`, 640, y + 84, 21, '#f6e3c2', 'center', 'normal');
@@ -303,14 +309,13 @@ function drawBottom(now) {
   text(`HINT −${HINT_COST}`, rx + 221, y + 30, 18, '#ffe9c9', 'center');
   button(rx + 170, y + 10, 102, 38, useHint, 'hint');
   SCENES.forEach((s, i) => {
-    const bx = rx + 16 + i * 90, by = y + 62;
+    const bx = rx + 10 + (i % 3) * 90, by = y + 56 + Math.floor(i / 3) * 36;
     const active = i === state.sceneIndex;
-    panelBox(bx, by, 82, 40, active ? '#6e4a30' : '#33231a', active ? '#ffb45e' : '#4a3424');
-    text(`${i + 1} ${state.roomsDone.has(s.id) ? '✓' : ''}`, bx + 41, by + 14, 19, '#f6e3c2', 'center');
-    text(s.title.split(' ').slice(-1)[0], bx + 41, by + 31, 13, '#cbb59a', 'center', 'normal');
-    button(bx, by, 82, 40, () => startRoom(i), 'room' + i);
+    panelBox(bx, by, 84, 32, active ? '#6e4a30' : '#33231a', active ? '#ffb45e' : '#4a3424');
+    text(`${i + 1} ${state.roomsDone.has(s.id) ? '✓' : ''}`, bx + 42, by + 16, 18, '#f6e3c2', 'center');
+    button(bx, by, 84, 32, () => startRoom(i), 'room' + i);
   });
-  text(`${state.totalFound}/${totalDiffs()} vanished · ${state.mistakes} wrong`, rx + 16, y + 128, 18, '#cbb59a', 'left', 'normal');
+  text(`${state.totalFound}/${totalDiffs()} vanished · rooms ${state.roomsDone.size}/6 · ${state.mistakes} wrong`, rx + 16, y + 140, 17, '#cbb59a', 'left', 'normal');
   // footer breadth strip, real data, on a woven band so the frame ends warm
   const band = ctx.createLinearGradient(0, H - 52, 0, H);
   band.addColorStop(0, '#3a2418'); band.addColorStop(1, '#241610');
@@ -321,7 +326,7 @@ function drawBottom(now) {
     ctx.beginPath(); ctx.moveTo(px, H - 46); ctx.lineTo(px + 7, H - 39); ctx.lineTo(px, H - 32); ctx.lineTo(px - 7, H - 39); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(px + 20, H - 20); ctx.lineTo(px + 27, H - 13); ctx.lineTo(px + 20, H - 6); ctx.lineTo(px + 13, H - 13); ctx.closePath(); ctx.fill();
   }
-  text(`3 ROOMS · ${totalDiffs()} DIFFERENCES · ${totalAnchors()} ANCHORS · 3 HINTS · WRONG CLICK −${WRONG_SECONDS}s · PATIENT BONUS +${PATIENT_BONUS}`,
+  text(`6 ROOMS · ${totalDiffs()} DIFFERENCES · ${totalAnchors()} ANCHORS · 3 HINTS · WRONG CLICK −${WRONG_SECONDS}s · PATIENT BONUS +${PATIENT_BONUS}`,
     W / 2, H - 26, 21, '#e8c9a0', 'center');
 }
 
@@ -361,7 +366,7 @@ function frame(now) {
     if (state.secondsLeft <= 10 && state.secondsLeft > 0 && Math.floor(state.secondsLeft) !== Math.floor(state.secondsLeft + dt)) sound.tick();
     if (state.secondsLeft <= 0) {
       state.secondsLeft = 0; state.running = false;
-      pushLog(`Dawn. ${scene().title} keeps ${remaining().length} differences. Press 1–3 to try again.`);
+      pushLog(`Dawn. ${scene().title} keeps ${remaining().length} differences. Press 1–6 to try again.`);
     }
   }
   state.shake = Math.max(0, state.shake - dt * 3.2);
@@ -400,10 +405,10 @@ function stageShot(n) {
     ['plates', 'fruit'].forEach((id) => vanish(scene().objects.find((o) => o.id === id)));
     vanish(scene().objects.find((o) => o.id === 'stove'));
     state.score = 890; state.secondsLeft = 158;
-  } else if (n === 3) { // hallway, patient order paying off
-    startRoom(2, false);
-    ['mailbox', 'helmet', 'mirror'].forEach((id) => vanish(scene().objects.find((o) => o.id === id)));
-    state.score = 1240; state.secondsLeft = 176; state.streak = 4;
+  } else if (n === 3) { // porch at dawn, patient order paying off
+    startRoom(5, false);
+    ['pmailbox', 'pkey', 'phelmet'].forEach((id) => vanish(scene().objects.find((o) => o.id === id)));
+    state.score = 1240; state.secondsLeft = 196; state.streak = 4;
   } else if (n === 4) { // room complete
     startRoom(0, false);
     diffObjects(scene()).forEach((o) => { if (o.id !== 'rug') vanish(o); });
