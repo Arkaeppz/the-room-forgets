@@ -6,9 +6,37 @@
 
 const INK = 'rgba(26,16,12,0.85)';
 
+// Painted fill: every flat colour becomes a lit gradient (light from the
+// upper-left, shade pooling lower-right) with a soft cast shadow, so objects
+// read as painted forms in lamplight, not flat vector stickers.
+function tint(hex, f) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    .map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
 function shape(ctx, fill, fn) {
-  ctx.beginPath(); fn(); ctx.fillStyle = fill; ctx.fill();
-  ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save();
+  ctx.shadowColor = 'rgba(12,6,4,0.45)';
+  ctx.shadowBlur = 7; ctx.shadowOffsetX = 3; ctx.shadowOffsetY = 5;
+  ctx.beginPath(); fn();
+  if (typeof fill === 'string' && fill[0] === '#') {
+    const g = ctx.createLinearGradient(-40, -50, 40, 55);
+    g.addColorStop(0, tint(fill, 0.22)); g.addColorStop(0.55, fill); g.addColorStop(1, tint(fill, -0.28));
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); fn();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
+  // a whisper of top-light along the upper edge
+  ctx.save(); ctx.clip();
+  const hl = ctx.createLinearGradient(0, -60, 0, 10);
+  hl.addColorStop(0, 'rgba(255,236,200,0.20)'); hl.addColorStop(1, 'rgba(255,236,200,0)');
+  ctx.fillStyle = hl; ctx.fillRect(-90, -70, 180, 80);
+  ctx.restore();
 }
 function line(ctx, color, w, fn) {
   ctx.beginPath(); fn(); ctx.lineWidth = w; ctx.strokeStyle = color;
@@ -183,11 +211,17 @@ const PAINTERS = {
       ctx.moveTo(2, -12); ctx.quadraticCurveTo(6, 4, 2, 22);
       ctx.moveTo(22, -8); ctx.quadraticCurveTo(26, 6, 22, 20);
     });
+    // ears first, bases buried inside the head circle (centre -40,-6 r24)
+    // so they grow out of the skull — never floating triangles above it
+    shape(ctx, '#e09a54', () => { ctx.moveTo(-62, -14); ctx.quadraticCurveTo(-64, -38, -54, -44); ctx.quadraticCurveTo(-44, -36, -40, -24); ctx.closePath(); });
+    shape(ctx, '#e09a54', () => { ctx.moveTo(-40, -24); ctx.quadraticCurveTo(-34, -40, -24, -44); ctx.quadraticCurveTo(-16, -34, -18, -14); ctx.closePath(); });
     shape(ctx, '#e8a860', () => { ctx.arc(-40, -6, 24, 0, Math.PI * 2); });
-    shape(ctx, '#e8a860', () => { ctx.moveTo(-60, -20); ctx.lineTo(-58, -42); ctx.lineTo(-42, -28); ctx.closePath(); });
-    shape(ctx, '#e8a860', () => { ctx.moveTo(-22, -26); ctx.lineTo(-16, -46); ctx.lineTo(-4, -28); ctx.closePath(); });
     ctx.fillStyle = '#c97a6a';
-    ctx.beginPath(); ctx.moveTo(-57, -25); ctx.lineTo(-56, -37); ctx.lineTo(-46, -28); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-58, -22); ctx.quadraticCurveTo(-59, -35, -53, -39); ctx.quadraticCurveTo(-47, -32, -45, -24); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-35, -25); ctx.quadraticCurveTo(-31, -36, -25, -39); ctx.quadraticCurveTo(-21, -31, -22, -21); ctx.closePath(); ctx.fill();
+    // cream muzzle + chest so the face reads at judge size
+    shape(ctx, '#f6ddba', () => { ellipse(ctx, -40, 6, 13, 9); });
+    shape(ctx, '#f0c08a', () => { ellipse(ctx, -22, 22, 18, 13); });
     const closed = o.diff === 'eyes' && b;
     if (closed) {
       line(ctx, '#3a2414', 3, () => { ctx.moveTo(-54, -8); ctx.quadraticCurveTo(-48, -4, -42, -8); ctx.moveTo(-34, -8); ctx.quadraticCurveTo(-28, -4, -22, -8); });
@@ -604,6 +638,28 @@ function paintBackdrop(ctx, scene, x, y, w, h) {
     ctx.fillStyle = bulbCols[i % 4];
     ctx.beginPath(); ctx.arc(bx, by + 8, 4.6, 0, Math.PI * 2); ctx.fill();
   }
+  // painted wall: deterministic broad brush strokes, lighter near the lamp
+  // side, so the room has a hand-painted surface instead of a flat fill
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 130; i++) {
+    const bx = x + rnd() * w, by = y + rnd() * h * 0.76;
+    const len = 26 + rnd() * 64, ang = (rnd() - 0.5) * 0.5;
+    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(255,226,190,0.055)' : 'rgba(16,8,6,0.07)';
+    ctx.lineWidth = 5 + rnd() * 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bx, by);
+    ctx.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len); ctx.stroke();
+  }
+  // floorboards in perspective, converging to the back wall
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.5 + (i - 4) * w * 0.055, y + h * 0.78);
+    ctx.lineTo(x + (i / 8) * w, y + h); ctx.stroke();
+  }
+  const pool = ctx.createRadialGradient(x + w * 0.4, y + h * 0.9, 10, x + w * 0.4, y + h * 0.9, w * 0.55);
+  pool.addColorStop(0, 'rgba(255,196,110,0.20)'); pool.addColorStop(1, 'rgba(255,196,110,0)');
+  ctx.fillStyle = pool; ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
   const glow = ctx.createRadialGradient(x + w * 0.42, y + h * 0.42, 30, x + w * 0.42, y + h * 0.42, w * 0.75);
   glow.addColorStop(0, scene.glow); glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow; ctx.fillRect(x, y, w, h);

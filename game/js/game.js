@@ -195,7 +195,14 @@ function panelBox(x, y, w, h, fill, stroke) {
 function drawHeader(now) {
   // title + law, one line, readable at judge size
   text('THE ROOM FORGETS', 26, 34, 34, '#f6e3c2');
-  text('1 FOUND = 1 GONE', 420, 34, 56, '#ffb45e');
+  // the law on a lit brass plate: arithmetic first, readable in 3 seconds
+  const plate = ctx.createLinearGradient(436, 4, 436, 64);
+  plate.addColorStop(0, '#4a2c18'); plate.addColorStop(1, '#2c1a10');
+  panelBox(436, 4, 424, 60, plate, '#d9a83f');
+  ctx.save();
+  ctx.shadowColor = 'rgba(255,160,60,0.8)'; ctx.shadowBlur = 16;
+  text('1 FOUND = 1 GONE', 648, 35, 50, '#ffc46e', 'center');
+  ctx.restore();
   const left = remaining().length;
   text(`${left} LEFT`, W - 26, 34, 44, '#7ee2a0', 'right');
   const n = diffObjects(scene()).length;
@@ -217,7 +224,8 @@ function drawPanel(side, now) {
   const x = side === 0 ? LEFT_X : RIGHT_X;
   ctx.save();
   if (state.shake > 0) ctx.translate((Math.random() - 0.5) * 7 * state.shake, (Math.random() - 0.5) * 5 * state.shake);
-  panelBox(x - 5, PANEL_Y - 5, PANEL_W + 10, PANEL_H + 10, '#241812', '#6e4a30');
+  panelBox(x - 7, PANEL_Y - 7, PANEL_W + 14, PANEL_H + 14, '#1c110b', '#a87c3a');
+  panelBox(x - 3, PANEL_Y - 3, PANEL_W + 6, PANEL_H + 6, '#241812', '#5d3f24');
   paintBackdrop(ctx, scene(), x, PANEL_Y, PANEL_W, PANEL_H);
   ctx.save();
   ctx.beginPath(); ctx.rect(x, PANEL_Y, PANEL_W, PANEL_H); ctx.clip();

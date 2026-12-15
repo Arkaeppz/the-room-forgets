@@ -31,7 +31,7 @@ const SCENES = [
       { id: 'desk', name: 'the study desk', kind: 'desk', x: 196, y: 330, s: 1.1, diff: null },
       { id: 'key', name: "Sari's room key", kind: 'key', x: 252, y: 300, s: 1, diff: 'teeth', value: 250 },
       { id: 'mug', name: 'the kopi mug', kind: 'mug', x: 118, y: 306, s: 1, diff: 'steam', value: 110 },
-      { id: 'cat', name: 'Milo the cat', kind: 'cat', x: 356, y: 372, s: 1.2, diff: 'tail', value: 140,
+      { id: 'cat', name: 'Milo the cat', kind: 'cat', x: 348, y: 368, s: 1.38, diff: 'tail', value: 140,
         anchor: { shields: ['shoes', 'rug'], dark: 'Milo leaves, and takes the warm spot with him', loser: 'the red shoes' } },
       { id: 'guitar', name: "Bram's guitar", kind: 'guitar', x: 492, y: 338, s: 1.1, diff: 'strings', value: 150 },
       { id: 'plant', name: 'the monstera', kind: 'plant', x: 404, y: 312, s: 0.82, diff: 'leaf', value: 120 },
