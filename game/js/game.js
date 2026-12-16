@@ -1,4 +1,4 @@
-// game.js — KOS MELATI: THE ROOM FORGETS.
+// game.js — KOS MELATI: THE ROOM FORGETS (v5 painted dusk-room rebuild).
 // Law: 1 FOUND = 1 GONE. Every difference you find vanishes from BOTH
 // panels at once, leaving a dashed ghost and a numbered marker. One
 // object in each room is an anchor (⚓): take it early for an easy +100
@@ -10,7 +10,7 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = 1280, H = 800;
 // Panels own 560 of 800 pixels of height: 70% of the frame.
-const PANEL = { y: 92, h: 560, w: 600, lx: 24, rx: 656 };
+const PANEL = { y: 88, h: 572, w: 604, lx: 20, rx: 656 };
 
 const state = {
   room: 0, mode: 'STORY', score: 0, streak: 0, hints: 3,
@@ -90,10 +90,10 @@ function clickAt(x, y) {
   ensure();
   if (state.dilemma) {
     // Dilemma buttons live in the bottom strip.
-    if (x > 40 && x < 300 && y > 724 && y < 778) {
+    if (x > 40 && x < 300 && y > 742 && y < 786) {
       state.dilemma = false;
       findDiff(room().diffs[0], true);
-    } else if (x > 320 && x < 610 && y > 724 && y < 778) {
+    } else if (x > 320 && x < 610 && y > 742 && y < 786) {
       state.dilemma = false;
       say('You leave the anchor standing. Hunt the shielded two first: +150 each.');
     }
@@ -160,22 +160,22 @@ function cycleMode() {
 }
 
 function drawTop() {
-  ctx.fillStyle = '#173f35'; ctx.fillRect(0, 0, W, 84);
-  ctx.fillStyle = '#ffd93d'; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#141126'; ctx.fillRect(0, 0, W, 82);
+  ctx.fillStyle = '#f5c542'; ctx.font = 'bold 36px Georgia'; ctx.textAlign = 'left';
   ctx.fillText('KOS MELATI', 24, 40);
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Georgia';
   ctx.fillText('20 rooms · 240 differences', 24, 68);
   // The law, big enough to read at judge size.
-  ctx.fillStyle = '#c0392b'; rr(ctx, 430, 10, 420, 64, 12); ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText('1 FOUND = 1 GONE', 640, 56);
+  ctx.fillStyle = '#a93226'; rr(ctx, 402, 8, 476, 66, 12); ctx.fill(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3; rr(ctx, 402, 8, 476, 66, 12); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 50px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText('1 FOUND = 1 GONE', 640, 58);
   // Counter and clock.
   ctx.fillStyle = '#ffd93d'; rr(ctx, 884, 10, 172, 64, 12); ctx.fill();
   ctx.fillStyle = '#173f35'; ctx.font = 'bold 40px Georgia';
   ctx.fillText(`${state.found.size}/12`, 970, 48);
   ctx.font = 'bold 17px Georgia';
   ctx.fillText(`${remaining()} STILL HIDING`, 970, 69);
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px Georgia'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'right';
   const clock = state.mode === 'ZEN' ? 'ZEN'
     : `${Math.floor(state.secondsLeft / 60)}:${String(state.secondsLeft % 60).padStart(2, '0')}`;
   ctx.fillText(clock, 1256, 42);
@@ -185,19 +185,19 @@ function drawTop() {
 
 function drawBottom() {
   const r = room();
-  ctx.fillStyle = '#173f35'; ctx.fillRect(0, 660, W, 140);
+  ctx.fillStyle = '#141126'; ctx.fillRect(0, 666, W, 134);
   if (state.dilemma) {
-    ctx.fillStyle = '#fff3cd'; rr(ctx, 24, 668, 620, 122, 12); ctx.fill();
-    ctx.fillStyle = '#7d6608'; ctx.font = 'bold 27px Georgia'; ctx.textAlign = 'left';
-    ctx.fillText(`TAKE THE ${r.anchorName.toUpperCase()}?  +100 NOW`, 42, 700);
-    ctx.fillStyle = '#922b21'; ctx.font = 'bold 20px Georgia';
-    ctx.fillText(`Loser: ${r.shieldedNames[0]} + ${r.shieldedNames[1]} fade to half.`, 42, 726);
-    ctx.fillStyle = '#27ae60'; rr(ctx, 40, 736, 260, 46, 10); ctx.fill();
+    ctx.fillStyle = '#fff3cd'; rr(ctx, 20, 672, 624, 120, 12); ctx.fill(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3; rr(ctx, 20, 672, 624, 120, 12); ctx.stroke();
+    ctx.fillStyle = '#7d6608'; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'left';
+    ctx.fillText(`TAKE THE ${r.anchorName.toUpperCase()}?  +100 NOW`, 40, 706);
+    ctx.fillStyle = '#922b21'; ctx.font = 'bold 24px Georgia';
+    ctx.fillText(`Loser: ${r.shieldedNames[0]} + ${r.shieldedNames[1]} fade to half.`, 40, 734);
+    ctx.fillStyle = '#27ae60'; rr(ctx, 40, 742, 260, 44, 10); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 23px Georgia'; ctx.textAlign = 'center';
-    ctx.fillText('TAKE +100', 170, 767);
-    ctx.fillStyle = '#21618c'; rr(ctx, 320, 736, 290, 46, 10); ctx.fill();
+    ctx.fillText('TAKE +100', 170, 772);
+    ctx.fillStyle = '#21618c'; rr(ctx, 320, 742, 290, 44, 10); ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('WAIT · +150 EACH', 465, 767);
+    ctx.fillText('WAIT · +150 EACH', 465, 772);
   } else {
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 25px Georgia'; ctx.textAlign = 'left';
     ctx.fillText(`Room ${state.room + 1}/20 · ${r.name}`, 24, 694);
@@ -230,10 +230,11 @@ function drawBottom() {
 
 function drawLens() {
   if (!state.lens) return;
+  const relX = state.mouse.x - (state.mouse.x > PANEL.rx ? PANEL.rx : PANEL.lx);
   for (const side of [0, 1]) {
     const px = side === 0 ? PANEL.lx : PANEL.rx;
-    const mx = state.mouse.x - (side === 0 ? 0 : PANEL.rx - PANEL.lx);
-    if (mx < px || mx > px + PANEL.w) continue;
+    const mx = px + relX;
+    if (relX < 0 || relX > PANEL.w) continue;
     ctx.save();
     circ(ctx, mx, state.mouse.y, 74);
     ctx.clip();
@@ -246,7 +247,7 @@ function drawLens() {
 }
 
 function draw() {
-  ctx.fillStyle = '#fdf6e3'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#141126'; ctx.fillRect(0, 0, W, H);
   drawTop();
   paintRoom(ctx, room(), PANEL.lx, PANEL.y, PANEL.w, PANEL.h, 0, state);
   paintRoom(ctx, room(), PANEL.rx, PANEL.y, PANEL.w, PANEL.h, 1, state);
@@ -312,7 +313,7 @@ function stage(n) {
   } else if (n === 2) {
     loadRoom(6); state.score = 3400; state.streak = 3;
     for (const id of [1, 4, 7, 10]) { state.found.add(id); state.foundOrder.push(id); }
-    state.totalFound = 64; state.lens = false;
+    state.totalFound = 64; state.lens = true; state.mouse = { x: 300, y: 320 };
     say('Tailor Corner — the shielded two paid +150 each.');
   } else if (n === 3) {
     state.mode = 'TIMED'; loadRoom(12); state.score = 7900; state.streak = 6;
