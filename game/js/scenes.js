@@ -1,213 +1,116 @@
-// scenes.js — the six cabins of the S.S. Arunika, sunk in 1912, drawn as ink plates.
-// Sinta the octopus lives in the wreck now and guards her favourite corners.
-// Every object may carry a difference (diff) between the left and right picture.
-// An anchor difference, taken before the differences it shields are found, dims
-// those shielded differences: the sea forgets its own clues. Order is the game.
-//
-// Object fields: id, name (shown in the vanish log), kind (painter), x/y in panel
-// space (560x460), s = scale, diff = how the right picture changes, anchor =
-// { shields: [ids], dark: what goes dark, loser: who loses }, value = points.
+// scenes.js — KOS MELATI: twenty bright boarding-house rooms, twelve
+// differences hidden in each. 20 rooms x 12 = 240 differences in all.
+// Every room is generated from a seed, so the two panels always agree
+// about where things stand; only the twelve chosen objects disagree.
 
-const PANEL_W = 560;
-const PANEL_H = 460;
-
-const SCENES = [
-  {
-    id: 'captains-cabin',
-    title: "THE CAPTAIN'S CABIN",
-    subtitle: 'S.S. Arunika · sunk 1912 · the sea is still sorting her rooms',
-    seconds: 180,
-    wall: ['#123a3f', '#17474a', '#1d5450'],
-    floor: ['#2c2016', '#1d140d'],
-    glow: 'rgba(255,183,92,0.20)',
-    objects: [
-      { id: 'window', name: 'the moon porthole', kind: 'window', x: 96, y: 108, s: 1.15, diff: 'moon', value: 100 },
-      { id: 'photo', name: "the captain's portrait", kind: 'photo', x: 228, y: 84, s: 1, diff: 'tilt', value: 100 },
-      { id: 'clock', name: 'the ship chronometer', kind: 'clock', x: 330, y: 78, s: 1, diff: 'time', value: 120 },
-      { id: 'poster', name: 'the sea chart', kind: 'poster', x: 448, y: 96, s: 1, diff: 'color', value: 100 },
-      { id: 'shelf', name: 'the chart cabinet', kind: 'shelf', x: 452, y: 212, s: 1, diff: 'books', value: 130,
-        anchor: { shields: ['guitar', 'plant'], dark: 'silt clouds the cabinet corner', loser: "the bosun's guitar" } },
-      { id: 'lamp', name: "the captain's dive light", kind: 'lamp', x: 150, y: 252, s: 1.25, diff: 'shade', value: 100,
-        anchor: { shields: ['key', 'mug'], dark: 'the air pocket collapses', loser: 'the brass cabin key' } },
-      { id: 'desk', name: 'the chart table', kind: 'desk', x: 196, y: 330, s: 1.1, diff: null },
-      { id: 'key', name: 'the brass cabin key', kind: 'key', x: 252, y: 300, s: 1, diff: 'teeth', value: 250 },
-      { id: 'mug', name: 'the tin coffee cup', kind: 'mug', x: 118, y: 306, s: 1, diff: 'steam', value: 110 },
-      { id: 'cat', name: 'Sinta the octopus', kind: 'octopus', x: 332, y: 362, s: 1.55, diff: 'tail', value: 140,
-        anchor: { shields: ['shoes', 'rug'], dark: 'Sinta jets away in a cloud of ink', loser: "the captain's boots" } },
-      { id: 'guitar', name: "the bosun's guitar", kind: 'guitar', x: 492, y: 338, s: 1.1, diff: 'strings', value: 150 },
-      { id: 'plant', name: 'the kelp jar', kind: 'plant', x: 424, y: 326, s: 0.72, diff: 'leaf', value: 120 },
-      { id: 'suitcase', name: "the captain's sea chest", kind: 'suitcase', x: 84, y: 398, s: 1.1, diff: 'sticker', value: 110 },
-      { id: 'shoes', name: "the captain's boots", kind: 'shoes', x: 196, y: 424, s: 0.92, diff: 'lace', value: 130 },
-      { id: 'rug', name: 'the cabin rug', kind: 'rug', x: 268, y: 436, s: 1.2, diff: 'stripe', value: 100 },
-      { id: 'chair', name: 'the swivel chair', kind: 'chair', x: 36, y: 300, s: 1, diff: null },
-    ],
-  },
-  {
-    id: 'galley',
-    title: 'THE GALLEY',
-    subtitle: 'the cook counts his plates one last time',
-    seconds: 200,
-    wall: ['#14352e', '#1a453a', '#215446'],
-    floor: ['#2a2118', '#1f1811'],
-    glow: 'rgba(255,214,140,0.16)',
-    objects: [
-      { id: 'kwindow', name: 'the galley porthole', kind: 'window', x: 84, y: 100, s: 1.05, diff: 'curtain', value: 100 },
-      { id: 'fridge', name: 'the ice chest', kind: 'fridge', x: 478, y: 210, s: 1.15, diff: 'magnet', value: 120,
-        anchor: { shields: ['jars', 'towel'], dark: 'the ice chest sighs out its cold air', loser: 'the spice jars' } },
-      { id: 'stove', name: 'the coal range', kind: 'stove', x: 196, y: 330, s: 1.1, diff: 'flame', value: 140,
-        anchor: { shields: ['kettle', 'pan'], dark: 'the blue flame drowns', loser: 'the kettle' } },
-      { id: 'kettle', name: 'the whistling kettle', kind: 'kettle', x: 168, y: 268, s: 1, diff: 'spout', value: 150 },
-      { id: 'pan', name: 'the hanging pan', kind: 'pan', x: 292, y: 150, s: 1, diff: 'handle', value: 120 },
-      { id: 'jars', name: 'the spice jars', kind: 'jars', x: 404, y: 128, s: 1, diff: 'count', value: 130 },
-      { id: 'towel', name: 'the galley towel', kind: 'towel', x: 404, y: 238, s: 1, diff: 'stripe', value: 110 },
-      { id: 'plates', name: "the cook's plates", kind: 'plates', x: 330, y: 300, s: 1, diff: 'count', value: 130 },
-      { id: 'rice', name: 'the rice cooker', kind: 'ricecooker', x: 84, y: 300, s: 1, diff: 'light', value: 110 },
-      { id: 'table', name: 'the mess table', kind: 'table', x: 330, y: 392, s: 1.15, diff: null },
-      { id: 'teapot', name: 'the clay teapot', kind: 'teapot', x: 286, y: 348, s: 1, diff: 'lid', value: 120 },
-      { id: 'fruit', name: 'the mango bowl', kind: 'fruit', x: 388, y: 352, s: 1, diff: 'count', value: 120 },
-      { id: 'cat2', name: 'Sinta, tasting', kind: 'octopus', x: 120, y: 404, s: 1.05, diff: 'eyes', value: 140,
-        anchor: { shields: ['broom', 'bucket'], dark: 'Sinta slips through the hatch', loser: 'the deck broom' } },
-      { id: 'broom', name: 'the deck broom', kind: 'broom', x: 516, y: 352, s: 1, diff: 'bands', value: 110 },
-      { id: 'bucket', name: 'the bail bucket', kind: 'bucket', x: 452, y: 414, s: 1, diff: 'water', value: 110 },
-      { id: 'clock2', name: 'the galley clock', kind: 'clock', x: 196, y: 76, s: 0.9, diff: 'time', value: 120 },
-      { id: 'poster2', name: 'the menu board', kind: 'poster', x: 300, y: 84, s: 0.85, diff: 'color', value: 100 },
-    ],
-  },
-  {
-    id: 'corridor',
-    title: 'CORRIDOR OF CABINS',
-    subtitle: 'six cabin doors, one key each, nobody aboard',
-    seconds: 220,
-    wall: ['#16283f', '#1d3350', '#243f5e'],
-    floor: ['#241d2e', '#191422'],
-    glow: 'rgba(170,180,255,0.14)',
-    objects: [
-      { id: 'door1', name: 'cabin door No. 3', kind: 'door', x: 78, y: 216, s: 1.2, diff: 'number', value: 130 },
-      { id: 'door2', name: 'cabin door No. 4', kind: 'door', x: 196, y: 216, s: 1.2, diff: 'knob', value: 120 },
-      { id: 'door3', name: "the surgeon's door", kind: 'door', x: 314, y: 216, s: 1.2, diff: 'wreath', value: 120 },
-      { id: 'lamp3', name: 'the corridor dive light', kind: 'lamp', x: 452, y: 96, s: 1.1, diff: 'shade', value: 110,
-        anchor: { shields: ['mailbox', 'helmet'], dark: 'the corridor air pocket collapses', loser: "the purser's letter box" } },
-      { id: 'mailbox', name: "the purser's letter box", kind: 'mailbox', x: 452, y: 220, s: 1, diff: 'letter', value: 180 },
-      { id: 'helmet', name: 'the brass diving helmet', kind: 'helmet', x: 516, y: 300, s: 1, diff: 'stripe', value: 130 },
-      { id: 'bicycle', name: 'the deck bicycle', kind: 'bicycle', x: 150, y: 392, s: 1.15, diff: 'bell', value: 150,
-        anchor: { shields: ['shoes3', 'umbrella'], dark: 'the bicycle rolls into the silt', loser: 'the umbrella stand' } },
-      { id: 'shoes3', name: 'the boot rack', kind: 'shoerack', x: 330, y: 392, s: 1, diff: 'count', value: 130 },
-      { id: 'umbrella', name: 'the umbrella stand', kind: 'umbrella', x: 452, y: 392, s: 1, diff: 'color', value: 120 },
-      { id: 'mirror', name: 'the corridor mirror', kind: 'mirror', x: 392, y: 120, s: 0.95, diff: 'crack', value: 140 },
-      { id: 'plant3', name: 'the corridor kelp', kind: 'plant', x: 36, y: 392, s: 0.95, diff: 'leaf', value: 110 },
-      { id: 'bag', name: "the sailor's duffel", kind: 'bag', x: 252, y: 420, s: 1, diff: 'zipper', value: 120 },
-      { id: 'fan', name: 'the ceiling fan', kind: 'fan', x: 252, y: 56, s: 1, diff: 'blades', value: 130,
-        anchor: { shields: ['poster3', 'clock3'], dark: 'the fan stops, the silt settles', loser: 'the notice board' } },
-      { id: 'poster3', name: 'the notice board', kind: 'poster', x: 96, y: 84, s: 0.85, diff: 'color', value: 110 },
-      { id: 'clock3', name: 'the corridor clock', kind: 'clock', x: 330, y: 72, s: 0.85, diff: 'time', value: 120 },
-      { id: 'cat3', name: 'Sinta, asleep', kind: 'octopus', x: 516, y: 420, s: 0.95, diff: 'tail', value: 140 },
-      { id: 'rug3', name: 'the corridor runner', kind: 'rug', x: 268, y: 442, s: 1.25, diff: 'stripe', value: 100 },
-    ],
-  },
-  {
-    id: 'engineers-bunk',
-    title: "THE ENGINEER'S BUNK",
-    subtitle: 'his last watch, packed between oilskins',
-    seconds: 230,
-    wall: ['#1a2c38', '#223947', '#2a4656'],
-    floor: ['#2b2118', '#1e160f'],
-    glow: 'rgba(150,190,255,0.16)',
-    objects: [
-      { id: 'bwindow', name: 'the bunk porthole', kind: 'window', x: 88, y: 104, s: 1.1, diff: 'moon', value: 100 },
-      { id: 'bposter', name: 'the engine chart', kind: 'poster', x: 214, y: 92, s: 1, diff: 'color', value: 100 },
-      { id: 'bclock', name: 'the watch clock', kind: 'clock', x: 326, y: 78, s: 0.95, diff: 'time', value: 120 },
-      { id: 'bphoto', name: 'the crew portrait', kind: 'photo', x: 438, y: 90, s: 0.95, diff: 'tilt', value: 100 },
-      { id: 'bshelf', name: 'the logbook shelf', kind: 'shelf', x: 492, y: 214, s: 0.95, diff: 'books', value: 130,
-        anchor: { shields: ['bguitar', 'bplant'], dark: 'silt clouds the shelf corner', loser: "the spare guitar" } },
-      { id: 'blamp', name: "the engineer's dive light", kind: 'lamp', x: 138, y: 250, s: 1.2, diff: 'shade', value: 110,
-        anchor: { shields: ['bkey', 'bmug'], dark: 'the air pocket collapses', loser: "the engineer's key" } },
-      { id: 'bdesk', name: 'the work bench', kind: 'desk', x: 196, y: 332, s: 1.1, diff: null },
-      { id: 'bkey', name: "the engineer's key", kind: 'key', x: 252, y: 300, s: 1, diff: 'teeth', value: 250 },
-      { id: 'bmug', name: 'the chipped tin cup', kind: 'mug', x: 116, y: 306, s: 1, diff: 'steam', value: 110 },
-      { id: 'bcat', name: 'Sinta, on the boiler', kind: 'octopus', x: 348, y: 374, s: 1.15, diff: 'tail', value: 140,
-        anchor: { shields: ['bshoes', 'brug'], dark: 'Sinta leaves the warm boiler', loser: 'the worn boots' } },
-      { id: 'bguitar', name: 'the spare guitar', kind: 'guitar', x: 486, y: 340, s: 1.05, diff: 'strings', value: 150 },
-      { id: 'bplant', name: 'the stubborn kelp', kind: 'plant', x: 402, y: 310, s: 0.8, diff: 'leaf', value: 120 },
-      { id: 'bbag', name: "the engineer's duffel", kind: 'bag', x: 78, y: 404, s: 1.05, diff: 'zipper', value: 120 },
-      { id: 'bshoes', name: 'the worn boots', kind: 'shoes', x: 192, y: 426, s: 0.92, diff: 'lace', value: 130 },
-      { id: 'brug', name: 'the oilskin rug', kind: 'rug', x: 268, y: 438, s: 1.2, diff: 'stripe', value: 100 },
-      { id: 'bhelmet', name: 'the spare diving helmet', kind: 'helmet', x: 330, y: 196, s: 0.95, diff: 'stripe', value: 130 },
-      { id: 'bmirror', name: 'the shaving mirror', kind: 'mirror', x: 248, y: 190, s: 0.85, diff: 'crack', value: 140 },
-      { id: 'bfan', name: 'the bunk fan', kind: 'fan', x: 410, y: 54, s: 0.9, diff: 'blades', value: 130 },
-    ],
-  },
-  {
-    id: 'surgeons-cabin',
-    title: "THE SURGEON'S CABIN",
-    subtitle: 'she labelled every jar before the water came',
-    seconds: 240,
-    wall: ['#2a2f45', '#343b57', '#40486a'],
-    floor: ['#33241c', '#241811'],
-    glow: 'rgba(255,190,170,0.18)',
-    objects: [
-      { id: 'rwindow', name: 'the cabin porthole', kind: 'window', x: 92, y: 106, s: 1.12, diff: 'curtain', value: 100 },
-      { id: 'rphoto', name: 'the family portrait', kind: 'photo', x: 222, y: 86, s: 1, diff: 'tilt', value: 110 },
-      { id: 'rclock', name: 'the cabin clock', kind: 'clock', x: 332, y: 78, s: 0.95, diff: 'time', value: 120 },
-      { id: 'rposter', name: 'the batik chart', kind: 'poster', x: 446, y: 94, s: 1, diff: 'color', value: 100 },
-      { id: 'rshelf', name: 'the medicine shelf', kind: 'shelf', x: 486, y: 216, s: 0.95, diff: 'books', value: 130,
-        anchor: { shields: ['rjars', 'rplant'], dark: 'silt covers the medicine jars', loser: 'the jamu jars' } },
-      { id: 'rlamp', name: "the surgeon's dive light", kind: 'lamp', x: 146, y: 254, s: 1.22, diff: 'shade', value: 110,
-        anchor: { shields: ['rkey', 'rteapot'], dark: 'the air pocket collapses', loser: "the surgeon's key" } },
-      { id: 'rtable', name: 'the instrument table', kind: 'table', x: 300, y: 396, s: 1.1, diff: null },
-      { id: 'rkey', name: "the surgeon's key", kind: 'key', x: 238, y: 302, s: 1, diff: 'teeth', value: 250 },
-      { id: 'rteapot', name: 'the enamel teapot', kind: 'teapot', x: 272, y: 350, s: 1, diff: 'lid', value: 120 },
-      { id: 'rcat', name: 'Sinta, spoiled rotten', kind: 'octopus', x: 392, y: 386, s: 1.15, diff: 'eyes', value: 140,
-        anchor: { shields: ['rshoes', 'rrug'], dark: 'Sinta abandons her cushion', loser: 'the house slippers' } },
-      { id: 'rjars', name: 'the jamu jars', kind: 'jars', x: 404, y: 150, s: 0.95, diff: 'count', value: 130 },
-      { id: 'rplant', name: 'the sea orchid', kind: 'plant', x: 486, y: 336, s: 0.9, diff: 'leaf', value: 130 },
-      { id: 'rsuitcase', name: 'the medical chest', kind: 'suitcase', x: 82, y: 400, s: 1.08, diff: 'sticker', value: 110 },
-      { id: 'rshoes', name: 'the house slippers', kind: 'shoes', x: 188, y: 428, s: 0.9, diff: 'lace', value: 120 },
-      { id: 'rrug', name: 'the cabin mat', kind: 'rug', x: 300, y: 442, s: 1.18, diff: 'stripe', value: 110 },
-      { id: 'rfruit', name: 'the mango bowl', kind: 'fruit', x: 356, y: 350, s: 0.95, diff: 'count', value: 120 },
-      { id: 'rtowel', name: 'the linen towel', kind: 'towel', x: 330, y: 196, s: 0.95, diff: 'stripe', value: 110 },
-      { id: 'rmirror', name: 'the cabin mirror', kind: 'mirror', x: 238, y: 196, s: 0.85, diff: 'crack', value: 140 },
-    ],
-  },
-  {
-    id: 'drowned-deck',
-    title: 'THE DROWNED DECK',
-    subtitle: 'the rail, the road of water, goodbye',
-    seconds: 250,
-    wall: ['#10344a', '#16435c', '#1d526e'],
-    floor: ['#2a241c', '#1c1712'],
-    glow: 'rgba(255,205,130,0.20)',
-    objects: [
-      { id: 'pwindow', name: 'the deck porthole', kind: 'window', x: 86, y: 104, s: 1.08, diff: 'moon', value: 100 },
-      { id: 'pdoor', name: 'the watertight door', kind: 'door', x: 212, y: 220, s: 1.2, diff: 'number', value: 140 },
-      { id: 'pclock', name: 'the deck clock', kind: 'clock', x: 326, y: 76, s: 0.9, diff: 'time', value: 120 },
-      { id: 'pposter', name: 'the manifest board', kind: 'poster', x: 420, y: 90, s: 0.9, diff: 'color', value: 110 },
-      { id: 'plamp', name: 'the deck dive light', kind: 'lamp', x: 500, y: 110, s: 1.15, diff: 'shade', value: 120,
-        anchor: { shields: ['pmailbox', 'pkey'], dark: 'the last air pocket collapses', loser: 'the last letter' } },
-      { id: 'pmailbox', name: 'the last letter', kind: 'mailbox', x: 466, y: 228, s: 1, diff: 'letter', value: 200 },
-      { id: 'pkey', name: 'the brass deck key', kind: 'key', x: 392, y: 300, s: 1, diff: 'teeth', value: 250 },
-      { id: 'pbicycle', name: 'the loaded deck bicycle', kind: 'bicycle', x: 140, y: 394, s: 1.15, diff: 'bell', value: 150,
-        anchor: { shields: ['pshoes', 'pumbrella'], dark: 'the bicycle rolls toward the rail', loser: 'the umbrella' } },
-      { id: 'pshoes', name: 'the deck boot rack', kind: 'shoerack', x: 318, y: 396, s: 1, diff: 'count', value: 130 },
-      { id: 'pumbrella', name: 'the borrowed umbrella', kind: 'umbrella', x: 448, y: 392, s: 1, diff: 'color', value: 120 },
-      { id: 'pcat', name: 'Sinta, staying behind', kind: 'octopus', x: 520, y: 424, s: 0.95, diff: 'tail', value: 150,
-        anchor: { shields: ['pplant', 'pbroom'], dark: 'Sinta slips through the rail', loser: 'the deck kelp' } },
-      { id: 'pplant', name: 'the deck kelp', kind: 'plant', x: 36, y: 330, s: 0.9, diff: 'leaf', value: 110 },
-      { id: 'pbroom', name: 'the deck broom', kind: 'broom', x: 516, y: 322, s: 0.95, diff: 'bands', value: 110 },
-      { id: 'pbag', name: 'the last duffel', kind: 'bag', x: 252, y: 426, s: 1, diff: 'zipper', value: 120 },
-      { id: 'psuitcase', name: 'the ready sea chest', kind: 'suitcase', x: 84, y: 300, s: 1.02, diff: 'sticker', value: 120 },
-      { id: 'phelmet', name: 'the ready diving helmet', kind: 'helmet', x: 322, y: 196, s: 0.95, diff: 'stripe', value: 130 },
-      { id: 'prug', name: 'the deck mat', kind: 'rug', x: 268, y: 444, s: 1.22, diff: 'stripe', value: 100 },
-      { id: 'pbucket', name: 'the watering bucket', kind: 'bucket', x: 392, y: 428, s: 0.95, diff: 'water', value: 110 },
-    ],
-  },
+const ROOM_NAMES = [
+  'Melati Lobby', 'Bu Sari Kitchen', 'The Singer Room', 'Rain Porch',
+  'Grandma Pantry', 'Student Desk', 'Tailor Corner', 'Cat Balcony',
+  'Wedding Trunk Room', 'Night Guard Post', 'Batik Workshop', 'Tea Stall',
+  'Clock Repair Nook', 'Twin Bunk Room', 'Flower Seller Room', 'Radio Room',
+  'Baker Morning Room', 'Photographer Studio', 'Grandpa Library', 'Last Room 20',
 ];
 
-function diffObjects(scene) {
-  return scene.objects.filter((o) => o.diff);
+// wall, floor, trim, accent — bright and saturated, a different family
+// of colours for every room so no two plates read alike.
+const PALETTES = [
+  ['#ffe3a3', '#b5651d', '#c0392b', '#148f77'], ['#d5f5e3', '#935116', '#1a5276', '#e67e22'],
+  ['#fadbd8', '#7d3c98', '#b03a2e', '#f39c12'], ['#d6eaf8', '#6e5100', '#21618c', '#e74c3c'],
+  ['#fdebd0', '#a04000', '#117a65', '#c0392b'], ['#e8daef', '#4a235a', '#7d3c98', '#f1c40f'],
+  ['#d1f2eb', '#7e5109', '#0e6655', '#e67e22'], ['#fcf3cf', '#935116', '#b7950b', '#2e86c1'],
+  ['#f5cba7', '#6e2c00', '#a93226', '#1abc9c'], ['#aed6f1', '#1b2631', '#154360', '#f39c12'],
+  ['#f9e79f', '#7d6608', '#935116', '#922b21'], ['#abebc6', '#145a32', '#1e8449', '#d35400'],
+  ['#f5b7b1', '#641e16', '#922b21', '#2874a6'], ['#d2b4de', '#4a235a', '#6c3483', '#e67e22'],
+  ['#f8c471', '#7e5109', '#ca6f1e', '#117a65'], ['#a3e4d7', '#0b5345', '#148f77', '#c0392b'],
+  ['#fdebd0', '#935116', '#d35400', '#21618c'], ['#eaf2f8', '#2e4053', '#1a5276', '#e74c3c'],
+  ['#f9ebea', '#78281f', '#922b21', '#b7950b'], ['#fef9e7', '#7d6608', '#b03a2e', '#148f77'],
+];
+
+const KINDS = [
+  'book', 'jar', 'cup', 'plant', 'clock', 'poster', 'bottle', 'box',
+  'lamp', 'shoe', 'hat', 'fruit', 'toy', 'frame', 'kettle', 'bag',
+  'globe', 'candle', 'vase', 'radio', 'mug', 'ball', 'key', 'fan',
+];
+
+const DIFF_TYPES = ['colour', 'missing', 'star', 'number', 'flip', 'grow', 'stripe', 'shape'];
+
+const OBJECT_NAMES = {
+  book: 'red songbook', jar: 'spice jar', cup: 'enamel cup', plant: 'chilli plant',
+  clock: 'wall clock', poster: 'dangdut poster', bottle: 'syrup bottle', box: 'tin box',
+  lamp: 'oil lamp', shoe: 'left shoe', hat: 'straw hat', fruit: 'mango bowl',
+  toy: 'wooden duck', frame: 'wedding photo', kettle: 'kettle', bag: 'market bag',
+  globe: 'school globe', candle: 'birthday candle', vase: 'blue vase', radio: 'radio',
+  mug: 'striped mug', ball: 'rattan ball', key: 'brass key', fan: 'paper fan',
+};
+
+// Small deterministic RNG so a room is the same on every load.
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
 }
-function totalDiffs() {
-  return SCENES.reduce((n, s) => n + diffObjects(s).length, 0);
+
+// Forty standing places per panel: eight columns, five shelf rows.
+// Coordinates are fractions of the panel so both panels share them.
+function slotGrid() {
+  const slots = [];
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 8; col++) {
+      slots.push({ x: 0.075 + col * 0.121, y: 0.13 + row * 0.185, row, col });
+    }
+  }
+  return slots;
 }
-function totalAnchors() {
-  return SCENES.reduce((n, s) => n + s.objects.filter((o) => o.anchor).length, 0);
+
+function buildRoom(index) {
+  const rand = rng(7919 * (index + 1) + 104729);
+  const slots = slotGrid();
+  const objects = slots.map((slot, i) => ({
+    slot: i,
+    x: slot.x + (rand() - 0.5) * 0.012,
+    y: slot.y + (rand() - 0.5) * 0.014,
+    row: slot.row,
+    kind: KINDS[Math.floor(rand() * KINDS.length)],
+    hue: Math.floor(rand() * 360),
+    scale: 0.86 + rand() * 0.3,
+    num: 2 + Math.floor(rand() * 8),
+  }));
+  // Twelve differences, spread across rows so the hunt crosses the room.
+  const order = objects.map((o) => o.slot).sort(() => rand() - 0.5);
+  const diffSlots = [];
+  const quota = [3, 3, 2, 2, 2]; // twelve, spread over all five shelves
+  for (let row = 0; row < 5; row++) {
+    let taken = 0;
+    for (const s of order) {
+      if (taken >= quota[row]) break;
+      if (objects[s].row === row && !diffSlots.includes(s)) {
+        diffSlots.push(s);
+        taken++;
+      }
+    }
+  }
+  const diffs = diffSlots.map((slot, i) => ({
+    id: i,
+    slot,
+    kind: objects[slot].kind,
+    name: OBJECT_NAMES[objects[slot].kind],
+    type: DIFF_TYPES[(i + index) % DIFF_TYPES.length],
+    anchor: i === 0,
+    shielded: i === 1 || i === 2,
+  }));
+  return {
+    index,
+    name: ROOM_NAMES[index],
+    palette: PALETTES[index],
+    objects,
+    diffs,
+    anchorName: diffs[0].name,
+    shieldedNames: [diffs[1].name, diffs[2].name],
+    seconds: 150 + index * 5,
+  };
 }
+
+const ROOMS = ROOM_NAMES.map((_, i) => buildRoom(i));
+const TOTAL_DIFFS = ROOMS.reduce((n, r) => n + r.diffs.length, 0); // 240

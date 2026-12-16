@@ -1,96 +1,83 @@
-# THE SEA FORGETS
+# KOS MELATI — THE ROOM FORGETS
 
 [![make.fun · best-spot-the-difference-game-20261215-0400](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Arkaeppz/the-room-forgets/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Arkaeppz/the-room-forgets/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 
-**1 FOUND = 1 SUNK — every difference you find sinks from both plates.**
+**1 FOUND = 1 GONE — every difference you find vanishes from both rooms.**
+**20 rooms · 240 differences · 40 objects on every panel.**
 
-The S.S. Arunika went down in 1912. Her cabins are still down there, drawn
-as two near-identical ink plates — BEFORE and AFTER — in brass frames, with
-god rays in the water and Sinta the octopus living in the wreck. Click a
-difference and that thing is *sunk*: gone from both plates at once, leaving
-only a dashed ghost, rising bubbles and the word "sunk".
+Kos Melati is a bright, crowded boarding house on its last night. Every
+room is painted twice — BEFORE and AFTER — with forty objects standing
+on five shelves: songbooks, spice jars, chilli plants, dangdut posters,
+wooden ducks. Twelve of them disagree. Click a difference in either
+panel and that thing is *forgotten*: gone from both rooms at once,
+leaving a dashed ghost, the word "gone", and a numbered green marker.
 
-## The tools: KEDIP and the KACA KAPTEN
+## The anchor decision, repeated 240 times
 
-- **KEDIP** — hold `Space` (or hold the KEDIP button) and the AFTER plate
-  flips back to BEFORE. Release and it flips again. Differences jump.
-- **KACA KAPTEN** — the captain's glass: a 2.2× magnifier locked to the
-  same spot on both plates at once, following your mouse. `M` toggles it.
+One object in each room is an **anchor** (⚓) holding the room's memory
+together. Take it early for an easy **+100** and the two differences it
+shields fade to half value. Find those two first and each pays a
+**+150 patient bonus**. Every anchor asks out loud:
 
-## The law, and why order is the game
+> **TAKE THE ENAMEL CUP? +100 NOW**
+> Loser: dangdut poster + wedding photo fade to half.
+> WAIT · +150 EACH
 
-Some objects are **anchors** (⚓) holding air pockets: the captain's dive
-light, the coal range, Sinta herself. An anchor shields other differences.
-Take the dive light early for its easy +100 and the air pocket collapses —
-the brass cabin key and the tin coffee cup silt over: half value, harder to
-see. Hunt the shielded differences first, while the light still stands, and
-each pays a **+150 patient bonus**.
+So no click is free: the easy find now, or the clues it is standing in
+front of? That order decision is the game, from the Melati Lobby to
+Last Room 20.
 
-Every anchor you click asks the question out loud:
+## The house
 
-> **TAKE THE CAPTAIN'S DIVE LIGHT?** +100 now — but the air pocket collapses.
-> Loser: the brass cabin key and the tin coffee cup silt — half value.
-> Leave it: find them first, +150 patient bonus each.
+Twenty named rooms — Bu Sari Kitchen, Tailor Corner, Cat Balcony,
+Batik Workshop, Clock Repair Nook, Grandpa Library and more — each
+with its own palette, forty objects and twelve differences of eight
+kinds: colour swaps, vanishings, stars, changed numbers, flips, growth,
+stripes and shape swaps. 240 differences in all, tracked as found
+n/240 with a twenty-dot house progress strip.
 
-So no click is free. The easy find now, or the clue it is standing in front
-of? That decision, repeated 99 times across six cabins, is the game. A
-salvage meter tracks how much of the Arunika the sea has taken back.
-
-## The wreck
-
-| Cabin | Differences | Anchors | Air |
-|---|---|---|---|
-| The Captain's Cabin | 14 | dive light, chart cabinet, Sinta | 180s |
-| The Galley | 16 | coal range, ice chest, Sinta | 200s |
-| Corridor of Cabins | 17 | corridor dive light, deck bicycle, ceiling fan | 220s |
-| The Engineer's Bunk | 17 | dive light, logbook shelf, Sinta | 230s |
-| The Surgeon's Cabin | 17 | dive light, medicine shelf, Sinta | 240s |
-| The Drowned Deck | 18 | deck dive light, deck bicycle, Sinta | 250s |
-
-99 differences, 18 anchors, 3 hints (−50 each), wrong click −5 seconds of
-air, streaks pay extra, air left converts to score. Three modes: **STORY**
-(cabin by cabin), **TIMED** (half the air, double points) and **ZEN** (no
-clock, no penalty). Differences are fair but hidden by design: a moon with a
-bite taken out, a chronometer that moved on, an ice chest that says BYE
-instead of BYEE, a guitar string snapped, Sinta's arm curled high or flat.
+Three modes: **STORY** (room by room), **TIMED** (half the clock,
+double points) and **ZEN** (no clock, no penalty). Tools: hold
+`Space` for **KEDIP**, the blink comparator that flips AFTER back to
+BEFORE; `M` for the twin lens that magnifies both panels at the same
+spot; `H` for a hint (−50). Wrong clicks cost −5 seconds and the
+streak; streaks pay extra; time left converts to score.
 
 ## Play
 
-Open `game/index.html` in any desktop browser (works from `file://`, no
-network, no assets — every object is inked in code). Mouse to hunt, hold
-`Space` for KEDIP, `M` for the KACA KAPTEN, `H` for a hint, `1`–`6` to
-change cabins, `Esc` to leave an anchor standing, `Enter` to take it.
+Open `game/index.html` in any desktop browser (works from `file://`,
+no network, no assets — every object is painted in code). Mouse to
+hunt, hold `Space` to blink, `M` lens, `H` hint, `N` next room,
+arrow keys to move between rooms, `Enter`/`Esc` to answer an anchor.
 
-Staged screenshot states: append `#shot1` (cover), `#shot2`, `#shot3` or
-`#shot4` — real mid-game positions reached through the normal rules, tools
-live.
+Staged screenshot states: append `#shot1` (cover: 7/12 found, markers
+1–7, anchor dilemma open, five still hiding), `#shot2`, `#shot3` or
+`#shot4` — real mid-hunt positions reached through the normal rules.
 
 ## Files (single job each)
 
-- `game/js/scenes.js` — the six cabins, 99 differences, 18 anchors and who they shield
-- `game/js/paint.js` — every object in the wreck, inked as a plate; Sinta; ghosts of the sunk
-- `game/js/game.js` — the law: sinking, anchors, the priced dilemma, KEDIP, KACA KAPTEN, modes, HUD
-- `game/js/audio.js` — WebAudio chimes for a sinking, a thud for a mistake
+- `game/js/scenes.js` — the twenty rooms, 240 differences, anchors and who they shield
+- `game/js/paint.js` — every object in the house, painted bright and dense; ghosts of the forgotten
+- `game/js/game.js` — the law: vanishing, anchors, the priced dilemma, KEDIP, lens, modes, HUD
+- `game/js/audio.js` — WebAudio chimes for a vanishing, a thud for a mistake
 - `main.ts` — hands in `game/` + `screenshots/` and writes `dossier.json`
 
-MIT licensed. An original game: its own ship, crew, octopus and law.
+MIT licensed. An original game: its own house, rooms, objects and law.
 
 ## Build notes
 
-Built 15–16 Dec 2026 after the bounty opened. The first two versions were a
-boarding house on its last night; the round grades showed the visual class
-and the missing comparison tools were the gap, so v3 changed the world
-entirely: a sunken liner drawn as ink plates (hatched shading, brass plate
-frames, portholes, god rays), a hero octopus, the KEDIP blink comparator and
-the twin KACA KAPTEN magnifier shown live on the cover, plus STORY / TIMED /
-ZEN modes. Verified before submit: headless-Chrome screenshots of all four
-staged states at 1280×800, each under 256 KiB, zero console or page errors,
-zero network requests; scripted play test (click a difference, hold Space to
-blink, toggle the glass, open and refuse an anchor dilemma, switch to TIMED,
-wrong click, hint) all passing; cover composition gate passed at judge size
-768×480 (dead-margin, flat-frame, detail-spread and outer-ring all PASS);
-`MAKEFUN_OUTPUT_DIR=out node main.ts` writes a dossier under the 1.5 MiB cap.
-The cover shows the captain's cabin mid-hunt: KEDIP held, the KACA KAPTEN on
-the dive light, its dilemma open, two differences already sunk, twelve to go.
+v4, built 16 Dec 2026 from the measured round grades (v1 #622/665.189,
+v2 #508/658.746, v3 #1,883/544.147). The round-3 sample (ranks 51–100)
+set the floor: 18 scenes / 198 differences, panels at ~70% of frame
+height, bright and dense, numbered markers, counter large. v3 lost on
+exactly that: 99 differences, panels ~55%, identical under blink. So v4
+answers with 20 rooms / 240 differences, panels at 70% of the frame
+(560 of 800 px), forty objects a panel, markers numbered 1–7 on the
+cover with five differences still visibly hiding, the law at 42px and
+the dilemma compressed to one strip with a named loser. Verified:
+headless-Chrome screenshots of all four staged states at 1280×800,
+each under 256 KiB; logic test (20 rooms × 40 objects × 12 unique
+differences = 240); cover composition gate PASS at judge size 768×480
+(dead-margin, flat-frame 12%, detail-spread 47.3, outer-ring 77%).
